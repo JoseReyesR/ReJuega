@@ -20,4 +20,11 @@ class AppDateUtils {
     String two(int v) => v.toString().padLeft(2, '0');
     return '${two(d.day)}/${two(d.month)}/${d.year} ${two(d.hour)}:${two(d.minute)}';
   }
+
+  // (nuevo) Convierte DateTime a formato ISO (YYYY-MM-DD).
+  static String dateToIso(DateTime date) {
+    return '${date.year.toString().padLeft(4, '0')}-'
+        '${date.month.toString().padLeft(2, '0')}-'
+        '${date.day.toString().padLeft(2, '0')}';
+  }
 }

@@ -102,22 +102,34 @@ class CampaignAdminScreen extends ConsumerWidget {
               title: const Text('Eliminar', style: TextStyle(color: Colors.red)),
               onTap: () async {
                 Navigator.pop(ctx);
+
                 final confirmar = await showDialog<bool>(
                   context: context,
-                  builder: (_) => AlertDialog(
+                  builder: (dialogCtx) => AlertDialog(
                     title: const Text('Eliminar campaña'),
                     content: Text('¿Seguro que deseas eliminar "$titulo"? Se borrarán todas sus donaciones asociadas.'),
                     actions: [
-                      TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
                       TextButton(
-                          onPressed: () => Navigator.pop(context, true),
-                          child: const Text('Eliminar', style: TextStyle(color: Colors.red))),
+                        onPressed: () => Navigator.pop(dialogCtx, false),
+                        child: const Text('Cancelar'),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogCtx, true),
+                        child: const Text('Eliminar', style: TextStyle(color: Colors.red)),
+                      ),
                     ],
                   ),
                 );
+
                 if (confirmar == true) {
                   await ref.read(campaignRepositoryProvider).eliminarCampaign(id);
                   ref.invalidate(campaignsProvider);
+
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Campaña eliminada ✅')),
+                    );
+                  }
                 }
               },
             ),
