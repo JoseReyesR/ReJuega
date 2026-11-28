@@ -2,6 +2,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../core/utils/logger.dart';
 import '../models/app_models.dart';
+import '../services/http_client.dart';
 import '../services/node_api.dart';
 import 'repo_utils.dart';
 
@@ -102,6 +103,21 @@ class CampaignRepository {
       } catch (_) {}
     } catch (e) {
       await _fs.collection('campaigns').doc(id).update({'estado': estado});
+    }
+  }
+
+  // (nuevo) Eliminar campaña (con cascada en MySQL vía Node).
+  Future<void> eliminarCampaign(String id) async {
+    try {
+      await HttpClient.instance.delete('/api/campaigns/$id');
+      AppLogger.i('>>> CAMPAIGN DELETE OK MySQL: $id');
+    } catch (e) {
+      AppLogger.w('>>> CAMPAIGN DELETE FAIL MySQL: $e');
+    }
+    try {
+      await _fs.collection('campaigns').doc(id).delete();
+    } catch (e) {
+      AppLogger.e('>>> CAMPAIGN DELETE FAIL Firestore: $e');
     }
   }
 }

@@ -1,8 +1,10 @@
 // (modificado) Todas las escrituras a Firestore ahora registran OK/FAIL visible.
 // (modificado) Editar preserva el historial de trazabilidad de Firestore.
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:uuid/uuid.dart';
 import '../../core/utils/logger.dart';
 import '../models/app_models.dart';
+import '../services/http_client.dart';
 import '../services/node_api.dart';
 import 'repo_utils.dart';
 
@@ -137,6 +139,50 @@ class DonationRepository {
       'historialEstados': historial.map((h) => h.toMap()).toList(),
     }, SetOptions(merge: true));
     AppLogger.i('>>> DONATION STATE OK Firestore: $id → $nuevoEstado');
+  }
+
+  // (nuevo) Avanzar/rechazar estado y crear notificación al donante.
+  Future<void> cambiarEstadoConNotif({
+    required String donacionId,
+    required String nuevoEstado,
+    required String cambiadoPor,
+    required String uidDonante,
+    required String nombreJuguete,
+    String? motivo,
+  }) async {
+    // (nuevo) 1) Avanzar estado en la donación.
+    await actualizarEstado(donacionId, nuevoEstado, cambiadoPor, motivo: motivo);
+
+    // (nuevo) 2) Crear notificación al donante.
+    try {
+      final notifId = const Uuid().v4();
+      final notif = NotificacionModel(
+        id: notifId,
+        uidDestinatario: uidDonante,
+        titulo: nuevoEstado == 'Rechazado'
+            ? 'Tu donación fue rechazada'
+            : 'Tu donación pasó a $nuevoEstado',
+        mensaje: nuevoEstado == 'Rechazado'
+            ? 'El juguete "$nombreJuguete" fue rechazado. ${motivo ?? ""}'
+            : 'El juguete "$nombreJuguete" fue actualizado a estado $nuevoEstado.',
+        donacionId: donacionId,
+        tipo: nuevoEstado == 'Rechazado' ? 'rechazo' : 'estado',
+        fechaCreacion: DateTime.now().millisecondsSinceEpoch,
+      );
+      await HttpClient.instance.post('/api/notifications', data: {
+        'id': notifId,
+        'user_id': uidDonante,
+        'titulo': notif.titulo,
+        'mensaje': notif.mensaje,
+        'donation_id': donacionId,
+        'tipo': notif.tipo,
+      });
+      try {
+        await _fs.collection('notifications').doc(notifId).set(notif.toFirestoreMap());
+      } catch (_) {}
+    } catch (e) {
+      AppLogger.w('>>> NOTIF FAIL: $e (el estado SÍ se actualizó)');
+    }
   }
 
   // ---------- ELIMINAR ----------

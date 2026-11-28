@@ -46,6 +46,9 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   image_picker: ^1.2.4
   uuid: ^4.6.0
+  geolocator: ^14.1.2
+  geocoding: ^5.0.1
+  permission_handler: ^13.0.2
 
 dev_dependencies:
   flutter_test:

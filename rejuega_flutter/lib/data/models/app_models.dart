@@ -213,6 +213,28 @@ class PuntoEntregaModel {
       activo: parseBool(j['activo']), creadoPor: parseStr(j['creadoPor']),
     );
   }
+
+  // (nuevo) Parseo desde JSON de Node (snake_case).
+  factory PuntoEntregaModel.fromFirestoreMap(Map<String, dynamic> j) => PuntoEntregaModel(
+        id: j['id']?.toString() ?? '', nombre: j['nombre']?.toString() ?? '',
+        direccion: j['direccion']?.toString() ?? '',
+        horario: j['horario']?.toString() ?? '',
+        dias: (j['dias_atencion']?.toString() ?? '').split(','),
+        horaInicio: j['hora_inicio']?.toString() ?? '',
+        horaFin: j['hora_fin']?.toString() ?? '',
+        latitud: (j['latitud'] as num?)?.toDouble() ?? 0,
+        longitud: (j['longitud'] as num?)?.toDouble() ?? 0,
+        activo: j['activo'] == true || j['activo'] == 1,
+        creadoPor: j['creado_por']?.toString() ?? '',
+      );
+
+  // (nuevo) Mapa para Firestore (camelCase).
+  Map<String, dynamic> toFirestoreMap() => {
+        'id': id, 'nombre': nombre, 'direccion': direccion, 'horario': horario,
+        'dias': dias, 'horaInicio': horaInicio, 'horaFin': horaFin,
+        'latitud': latitud, 'longitud': longitud, 'activo': activo,
+        'creadoPor': creadoPor,
+      };
 }
 
 // ---------- EVENTO DE RECOJO ----------
@@ -227,16 +249,18 @@ class PickupEventModel {
   final double latitud;
   final double longitud;
   final bool activo;
+  final String creadoPor;
   const PickupEventModel({
     required this.id, required this.campaignId, required this.nombre,
     this.lugar = '', this.direccion = '', required this.fecha, required this.hora,
-    required this.latitud, required this.longitud, this.activo = true,
+    required this.latitud, required this.longitud, this.activo = true, this.creadoPor = '',
   });
 
   factory PickupEventModel.fromDto(PickupEventNodeDto d) => PickupEventModel(
         id: d.id, campaignId: d.campaignId, nombre: d.nombre, lugar: d.lugar,
         direccion: d.direccion, fecha: d.fecha, hora: d.hora,
         latitud: d.latitud, longitud: d.longitud, activo: d.activo,
+        creadoPor: d.creadoPor,
       );
 
   factory PickupEventModel.fromFirestore(DocumentSnapshot doc) {
@@ -246,9 +270,34 @@ class PickupEventModel {
       lugar: parseStr(j['lugar']), direccion: parseStr(j['direccion']),
       fecha: parseFechaDate(j['fecha']), hora: parseStr(j['hora']),
       latitud: parseDouble(j['latitud']), longitud: parseDouble(j['longitud']),
-      activo: parseBool(j['activo']),
+      activo: parseBool(j['activo']), creadoPor: parseStr(j['creadoPor']),
     );
   }
+
+  factory PickupEventModel.fromFirestoreMap(Map<String, dynamic> j) => PickupEventModel(
+        id: j['id']?.toString() ?? '',
+        campaignId: j['campaign_id']?.toString() ?? '',
+        nombre: j['nombre']?.toString() ?? '',
+        lugar: j['lugar']?.toString() ?? '',
+        direccion: j['direccion']?.toString() ?? '',
+        fecha: (j['fecha']?.toString() ?? '').length >= 10
+            ? (j['fecha']?.toString() ?? '').substring(0, 10)
+            : (j['fecha']?.toString() ?? ''),
+        hora: (j['hora']?.toString() ?? '').length >= 5
+            ? (j['hora']?.toString() ?? '').substring(0, 5)
+            : (j['hora']?.toString() ?? ''),
+        latitud: (j['latitud'] as num?)?.toDouble() ?? 0,
+        longitud: (j['longitud'] as num?)?.toDouble() ?? 0,
+        activo: j['activo'] == true || j['activo'] == 1,
+        creadoPor: j['creado_por']?.toString() ?? '',
+      );
+
+  Map<String, dynamic> toFirestoreMap() => {
+        'id': id, 'campaignId': campaignId, 'nombre': nombre, 'lugar': lugar,
+        'direccion': direccion, 'fecha': fecha, 'hora': hora,
+        'latitud': latitud, 'longitud': longitud, 'activo': activo,
+        'creadoPor': creadoPor,
+      };
 }
 
 // ---------- EVIDENCIA DE GALERÍA ----------

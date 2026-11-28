@@ -1,38 +1,99 @@
-// (nuevo) Puntos fijos y eventos de recojo (lectura; escritura llega en Fase 5).
+// (modificado) Puntos fijos y eventos de recojo con CRUD completo.
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../core/utils/logger.dart';
 import '../models/app_models.dart';
-import '../services/node_api.dart';
+import '../services/http_client.dart';
 import 'repo_utils.dart';
 
 class PuntoRecojoRepository {
-  final NodeApi _api = NodeApi();
   final FirebaseFirestore _fs = FirebaseFirestore.instance;
 
-  // ⚠️ (nuevo) Verifica en tu Firestore Console el nombre exacto de la colección.
-  // (nuevo) Si ves 'pickupevents' (todo minúsculas), cambia esta constante.
-  static const String colEventos = 'pickupEvents';
-
+  // ---------- PUNTOS FIJOS ----------
   Future<List<PuntoEntregaModel>> obtenerPuntosActivos() => nodeFirst(
         tag: 'PUNTOS',
-        node: () async => (await _api.getDeliveryPoints())
-            .map(PuntoEntregaModel.fromDto)
-            .where((p) => p.activo)
-            .toList(),
+        node: () async {
+          final res = await HttpClient.instance.get('/api/delivery-points');
+          final list = (res.data['data'] as List<dynamic>? ?? []);
+          return list
+              .map((e) => PuntoEntregaModel.fromFirestoreMap(Map<String, dynamic>.from(e as Map)))
+              .where((p) => p.activo)
+              .toList();
+        },
         respaldo: () async {
-          final snap = await _fs.collection('deliveryPoints').where('activo', isEqualTo: true).get();
+          final snap = await _fs.collection('deliveryPoints')
+              .where('activo', isEqualTo: true).get();
           return snap.docs.map(PuntoEntregaModel.fromFirestore).toList();
         },
       );
 
+  Future<List<PuntoEntregaModel>> obtenerTodosPuntos() => nodeFirst(
+        tag: 'PUNTOS_ALL',
+        node: () async {
+          final res = await HttpClient.instance.get('/api/delivery-points');
+          final list = (res.data['data'] as List<dynamic>? ?? []);
+          return list
+              .map((e) => PuntoEntregaModel.fromFirestoreMap(Map<String, dynamic>.from(e as Map)))
+              .toList();
+        },
+        respaldo: () async {
+          final snap = await _fs.collection('deliveryPoints').get();
+          return snap.docs.map(PuntoEntregaModel.fromFirestore).toList();
+        },
+      );
+
+  Future<void> crearPunto(PuntoEntregaModel p) async {
+    try {
+      await HttpClient.instance.post('/api/delivery-points', data: {
+        'id': p.id, 'nombre': p.nombre, 'direccion': p.direccion,
+        'horario': p.horario, 'dias_atencion': p.dias.join(','),
+        'hora_inicio': p.horaInicio, 'hora_fin': p.horaFin,
+        'latitud': p.latitud, 'longitud': p.longitud,
+        'creado_por': p.creadoPor,
+      });
+    } catch (e) { AppLogger.w('>>> PUNTO CREATE MySQL FAIL: $e'); }
+    await _fs.collection('deliveryPoints').doc(p.id).set(p.toFirestoreMap());
+  }
+
+  Future<void> actualizarPunto(PuntoEntregaModel p) async {
+    try {
+      await HttpClient.instance.put('/api/delivery-points/${p.id}', data: {
+        'nombre': p.nombre, 'direccion': p.direccion, 'horario': p.horario,
+        'dias_atencion': p.dias.join(','), 'hora_inicio': p.horaInicio,
+        'hora_fin': p.horaFin, 'latitud': p.latitud, 'longitud': p.longitud,
+      });
+    } catch (e) { AppLogger.w('>>> PUNTO UPDATE MySQL FAIL: $e'); }
+    await _fs.collection('deliveryPoints').doc(p.id).set(p.toFirestoreMap());
+  }
+
+  // ---------- EVENTOS ----------
   Future<List<PickupEventModel>> obtenerEventosPorCampaign(String campaignId) => nodeFirst(
         tag: 'EVENTOS',
-        node: () async => (await _api.getPickupEvents(campaignId: campaignId))
-            .map(PickupEventModel.fromDto)
-            .toList(),
+        node: () async {
+          final res = await HttpClient.instance.get(
+            '/api/pickup-events',
+            queryParameters: {'campaign_id': campaignId},
+          );
+          final list = (res.data['data'] as List<dynamic>? ?? []);
+          return list
+              .map((e) => PickupEventModel.fromFirestoreMap(Map<String, dynamic>.from(e as Map)))
+              .toList();
+        },
         respaldo: () async {
-          final snap = await _fs.collection(colEventos)
+          final snap = await _fs.collection('pickupEvents')
               .where('campaignId', isEqualTo: campaignId).get();
           return snap.docs.map(PickupEventModel.fromFirestore).toList();
         },
       );
+
+  Future<void> crearEvento(PickupEventModel e) async {
+    try {
+      await HttpClient.instance.post('/api/pickup-events', data: {
+        'id': e.id, 'campaign_id': e.campaignId, 'nombre': e.nombre,
+        'lugar': e.lugar, 'direccion': e.direccion, 'fecha': e.fecha,
+        'hora': e.hora, 'latitud': e.latitud, 'longitud': e.longitud,
+        'creado_por': e.creadoPor,
+      });
+    } catch (err) { AppLogger.w('>>> EVENTO CREATE MySQL FAIL: $err'); }
+    await _fs.collection('pickupEvents').doc(e.id).set(e.toFirestoreMap());
+  }
 }

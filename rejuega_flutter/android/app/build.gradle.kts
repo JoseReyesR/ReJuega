@@ -9,7 +9,7 @@ plugins {
 
 android {
     namespace = "pe.rejuega.app"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37 // ← antes 36 (o flutter.compileSdkVersion)
     ndkVersion = "30.0.16248370"
 
     compileOptions {

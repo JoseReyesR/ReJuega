@@ -19,6 +19,13 @@ import '../../presentation/screens/profile/profile_screen.dart';
 import '../../presentation/screens/notification/notification_screen.dart';
 import '../../presentation/screens/impact/mi_huella_ecologica_screen.dart';
 import '../../presentation/screens/impact/impacto_ambiental_screen.dart';
+import '../../presentation/screens/admin/admin_dashboard_screen.dart';
+import '../../presentation/screens/admin/campaign_admin_screen.dart';
+import '../../presentation/screens/admin/campaign_form_screen.dart';
+import '../../presentation/screens/admin/donation_admin_screen.dart';
+import '../../presentation/screens/admin/delivery_points_admin_screen.dart';
+import '../../presentation/screens/admin/gallery_admin_screen.dart';
+import '../../presentation/screens/admin/user_management_screen.dart';
 import '../../state/auth_providers.dart';
 
 class AppRoutes {
@@ -38,6 +45,13 @@ class AppRoutes {
   static const String notificaciones = '/notificaciones';
   static const String huella = '/huella';
   static const String impacto = '/impacto';
+  static const String adminDashboard = '/admin';
+  static const String campaignAdmin = '/admin/campaigns';
+  static const String campaignForm = '/admin/campaigns/:id';
+  static const String donationAdmin = '/admin/donations';
+  static const String deliveryPointsAdmin = '/admin/points';
+  static const String galleryAdmin = '/admin/gallery';
+  static const String userManagement = '/admin/users';
 }
 
 final goRouterProvider = Provider<GoRouter>((ref) {
@@ -154,6 +168,45 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             path: AppRoutes.impacto,
             name: 'impacto',
             builder: (context, state) => const ImpactoAmbientalScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.adminDashboard,
+            name: 'adminDashboard',
+            builder: (context, state) => const AdminDashboardScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.campaignAdmin,
+            name: 'campaignAdmin',
+            builder: (context, state) => const CampaignAdminScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.campaignForm,
+            name: 'campaignForm',
+            builder: (context, state) {
+              final id = state.pathParameters['id'] ?? 'new';
+              final titulo = (state.extra as String?) ?? '';
+              return CampaignFormScreen(campaignId: id, campaignTitulo: titulo);
+            },
+          ),
+          GoRoute(
+            path: AppRoutes.donationAdmin,
+            name: 'donationAdmin',
+            builder: (context, state) => const DonationAdminScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.deliveryPointsAdmin,
+            name: 'deliveryPointsAdmin',
+            builder: (context, state) => const DeliveryPointsAdminScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.galleryAdmin,
+            name: 'galleryAdmin',
+            builder: (context, state) => const GalleryAdminScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.userManagement,
+            name: 'userManagement',
+            builder: (context, state) => const UserManagementScreen(),
           ),
         ],
       ),
