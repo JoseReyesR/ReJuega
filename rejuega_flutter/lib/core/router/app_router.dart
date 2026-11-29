@@ -3,42 +3,42 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/models/app_models.dart';
-import '../../presentation/layouts/shell_layout.dart';
-import '../../presentation/screens/home/home_screen.dart';
-import '../../presentation/screens/test/connectivity_test_screen.dart';
-import '../../presentation/screens/test/data_layer_test_screen.dart';
-import '../../presentation/screens/login/login_screen.dart';
-import '../../presentation/screens/login/register_screen.dart';
-import '../../presentation/screens/splash/splash_screen.dart';
-import '../../presentation/screens/campaign/campaign_detail_screen.dart';
-import '../../presentation/screens/donation/register_toy_screen.dart';
-import '../../presentation/screens/donation/my_donations_screen.dart';
-import '../../presentation/screens/donation/edit_donation_screen.dart';
-import '../../presentation/screens/profile/profile_screen.dart';
-import '../../presentation/screens/notification/notification_screen.dart';
-import '../../presentation/screens/impact/mi_huella_ecologica_screen.dart';
-import '../../presentation/screens/impact/impacto_ambiental_screen.dart';
-import '../../presentation/screens/map/map_screen.dart';
-import '../../presentation/screens/admin/admin_dashboard_screen.dart';
-import '../../presentation/screens/admin/campaign_admin_screen.dart';
-import '../../presentation/screens/admin/campaign_form_screen.dart';
-import '../../presentation/screens/admin/donation_admin_screen.dart';
-import '../../presentation/screens/admin/delivery_points_admin_screen.dart';
-import '../../presentation/screens/admin/pickup_events_admin_screen.dart';
-import '../../presentation/screens/admin/punto_form_screen.dart';
-import '../../presentation/screens/admin/evento_form_screen.dart';
-import '../../presentation/screens/admin/gallery_admin_screen.dart';
-import '../../presentation/screens/admin/user_management_screen.dart';
-import '../../presentation/screens/reports/reports_hub_screen.dart';
-import '../../presentation/screens/reports/report_executive_screen.dart';
-import '../../presentation/screens/reports/report_traceability_screen.dart';
-import '../../presentation/screens/reports/report_impact_screen.dart';
-import '../../presentation/screens/reports/report_campaigns_screen.dart';
-import '../../presentation/screens/reports/report_rejections_screen.dart';
-import '../../presentation/screens/reports/report_logistics_screen.dart';
-import '../../presentation/screens/reports/report_users_screen.dart';
-import '../../state/auth_providers.dart';
+import '../../model/app_models.dart';
+import '../../view/layouts/shell_layout.dart';
+import '../../view/screens/home/home_screen.dart';
+import '../../view/screens/test/connectivity_test_screen.dart';
+import '../../view/screens/test/data_layer_test_screen.dart';
+import '../../view/screens/login/login_screen.dart';
+import '../../view/screens/login/register_screen.dart';
+import '../../view/screens/splash/splash_screen.dart';
+import '../../view/screens/campaign/campaign_detail_screen.dart';
+import '../../view/screens/donation/register_toy_screen.dart';
+import '../../view/screens/donation/my_donations_screen.dart';
+import '../../view/screens/donation/edit_donation_screen.dart';
+import '../../view/screens/profile/profile_screen.dart';
+import '../../view/screens/notification/notification_screen.dart';
+import '../../view/screens/impact/mi_huella_ecologica_screen.dart';
+import '../../view/screens/impact/impacto_ambiental_screen.dart';
+import '../../view/screens/map/map_screen.dart';
+import '../../view/screens/admin/admin_dashboard_screen.dart';
+import '../../view/screens/admin/campaign_admin_screen.dart';
+import '../../view/screens/admin/campaign_form_screen.dart';
+import '../../view/screens/admin/donation_admin_screen.dart';
+import '../../view/screens/admin/delivery_points_admin_screen.dart';
+import '../../view/screens/admin/pickup_events_admin_screen.dart';
+import '../../view/screens/admin/punto_form_screen.dart';
+import '../../view/screens/admin/evento_form_screen.dart';
+import '../../view/screens/admin/gallery_admin_screen.dart';
+import '../../view/screens/admin/user_management_screen.dart';
+import '../../view/screens/reports/reports_hub_screen.dart';
+import '../../view/screens/reports/report_executive_screen.dart';
+import '../../view/screens/reports/report_traceability_screen.dart';
+import '../../view/screens/reports/report_impact_screen.dart';
+import '../../view/screens/reports/report_campaigns_screen.dart';
+import '../../view/screens/reports/report_rejections_screen.dart';
+import '../../view/screens/reports/report_logistics_screen.dart';
+import '../../view/screens/reports/report_users_screen.dart';
+import '../../viewmodel/auth_providers.dart';
 
 class AppRoutes {
   AppRoutes._();
@@ -86,22 +86,17 @@ final goRouterProvider = Provider<GoRouter>((ref) {
     refreshListenable: refresh,
     debugLogDiagnostics: true,
     redirect: (context, state) {
-      // (fix) Lectura SINCRÓNICA del usuario persistido.
-      // (fix) Ya NO dependemos del AsyncValue de Riverpod: eso trababa el splash.
       final user = FirebaseAuth.instance.currentUser;
       final loc = state.matchedLocation;
 
       const publicRoutes = {AppRoutes.login, AppRoutes.register};
 
-      // (fix) Diagnóstico: quítalo cuando confirmes que funciona.
       debugPrint('>>> ROUTER: loc=$loc user=${user?.email}');
 
-      // (fix) Sin sesión: solo se permiten login/registro.
       if (user == null) {
         return publicRoutes.contains(loc) ? null : AppRoutes.login;
       }
 
-      // (fix) Con sesión: nadie se queda en splash/login/registro.
       if (loc == AppRoutes.splash || publicRoutes.contains(loc)) {
         return AppRoutes.home;
       }
