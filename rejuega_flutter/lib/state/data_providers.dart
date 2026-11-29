@@ -44,3 +44,8 @@ final galleryByCampaignProvider = FutureProvider.family<List<EvidenciaModel>, St
 final pickupEventsProvider = FutureProvider<List<PickupEventModel>>(
   (ref) => ref.watch(puntoRecojoRepositoryProvider).obtenerTodosEventos(),
 );
+
+// (nuevo) Todos los eventos de recojo (alias).
+final allPickupEventsProvider = FutureProvider<List<PickupEventModel>>(
+  (ref) => ref.watch(puntoRecojoRepositoryProvider).obtenerTodosEventos(),
+);

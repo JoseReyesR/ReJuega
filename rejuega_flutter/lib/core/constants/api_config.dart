@@ -3,7 +3,7 @@ class ApiConfig {
   ApiConfig._();
 
   // (modificado) URL base del servidor Node.
-  static const String nodeBaseUrl = 'http://10.103.185.141:3000/';
+  static const String nodeBaseUrl = 'http://192.168.100.106:3000/';
 
   // (modificado) Timeouts aumentados para evitar timeouts en redes lentas.
   static const int connectTimeoutSeconds = 15;    // antes: 3

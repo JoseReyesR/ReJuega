@@ -65,6 +65,22 @@ class PuntoRecojoRepository {
     await _fs.collection('deliveryPoints').doc(p.id).set(p.toFirestoreMap());
   }
 
+  // (nuevo) Eliminar punto fijo.
+  Future<void> eliminarPunto(String id) async {
+    try {
+      await HttpClient.instance.delete('/api/delivery-points/$id');
+      AppLogger.i('>>> PUNTO DELETE OK MySQL: $id');
+    } catch (e) {
+      AppLogger.w('>>> PUNTO DELETE FAIL MySQL: $e');
+    }
+    try {
+      await _fs.collection('deliveryPoints').doc(id).delete();
+      AppLogger.i('>>> PUNTO DELETE OK Firestore: $id');
+    } catch (e) {
+      AppLogger.e('>>> PUNTO DELETE FAIL Firestore: $e');
+    }
+  }
+
   // ---------- EVENTOS ----------
   Future<List<PickupEventModel>> obtenerTodosEventos() => nodeFirst(
         tag: 'EVENTOS_ALL',
@@ -110,5 +126,41 @@ class PuntoRecojoRepository {
       });
     } catch (err) { AppLogger.w('>>> EVENTO CREATE MySQL FAIL: $err'); }
     await _fs.collection('pickupEvents').doc(e.id).set(e.toFirestoreMap());
+  }
+
+  Future<void> actualizarEvento(PickupEventModel e) async {
+    try {
+      await HttpClient.instance.put('/api/pickup-events/${e.id}', data: {
+        'campaign_id': e.campaignId,
+        'nombre': e.nombre,
+        'lugar': e.lugar,
+        'direccion': e.direccion,
+        'fecha': e.fecha,
+        'hora': e.hora,
+        'latitud': e.latitud,
+        'longitud': e.longitud,
+      });
+      AppLogger.i('>>> EVENTO UPDATE OK MySQL: ${e.id}');
+    } catch (err) {
+      AppLogger.w('>>> EVENTO UPDATE FAIL MySQL: $err');
+    }
+    await _fs.collection('pickupEvents').doc(e.id).set(e.toFirestoreMap());
+    AppLogger.i('>>> EVENTO UPDATE OK Firestore: ${e.id}');
+  }
+
+  // (nuevo) Eliminar evento de recojo.
+  Future<void> eliminarEvento(String id) async {
+    try {
+      await HttpClient.instance.delete('/api/pickup-events/$id');
+      AppLogger.i('>>> EVENTO DELETE OK MySQL: $id');
+    } catch (e) {
+      AppLogger.w('>>> EVENTO DELETE FAIL MySQL: $e');
+    }
+    try {
+      await _fs.collection('pickupEvents').doc(id).delete();
+      AppLogger.i('>>> EVENTO DELETE OK Firestore: $id');
+    } catch (e) {
+      AppLogger.e('>>> EVENTO DELETE FAIL Firestore: $e');
+    }
   }
 }

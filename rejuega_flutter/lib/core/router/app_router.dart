@@ -25,6 +25,9 @@ import '../../presentation/screens/admin/campaign_admin_screen.dart';
 import '../../presentation/screens/admin/campaign_form_screen.dart';
 import '../../presentation/screens/admin/donation_admin_screen.dart';
 import '../../presentation/screens/admin/delivery_points_admin_screen.dart';
+import '../../presentation/screens/admin/pickup_events_admin_screen.dart';
+import '../../presentation/screens/admin/punto_form_screen.dart';
+import '../../presentation/screens/admin/evento_form_screen.dart';
 import '../../presentation/screens/admin/gallery_admin_screen.dart';
 import '../../presentation/screens/admin/user_management_screen.dart';
 import '../../state/auth_providers.dart';
@@ -52,6 +55,9 @@ class AppRoutes {
   static const String campaignForm = '/admin/campaigns/:id';
   static const String donationAdmin = '/admin/donations';
   static const String deliveryPointsAdmin = '/admin/points';
+  static const String puntoForm = '/admin/points/form/:id';
+  static const String pickupEventsAdmin = '/admin/events';
+  static const String eventoForm = '/admin/events/form/:id';
   static const String galleryAdmin = '/admin/gallery';
   static const String userManagement = '/admin/users';
 }
@@ -204,6 +210,25 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             path: AppRoutes.deliveryPointsAdmin,
             name: 'deliveryPointsAdmin',
             builder: (context, state) => const DeliveryPointsAdminScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.puntoForm,
+            name: 'puntoForm',
+            builder: (context, state) => PuntoFormScreen(
+              puntoId: state.pathParameters['id'] ?? 'new',
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.pickupEventsAdmin,
+            name: 'pickupEventsAdmin',
+            builder: (context, state) => const PickupEventsAdminScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.eventoForm,
+            name: 'eventoForm',
+            builder: (context, state) => EventoFormScreen(
+              eventoId: state.pathParameters['id'] ?? 'new',
+            ),
           ),
           GoRoute(
             path: AppRoutes.galleryAdmin,

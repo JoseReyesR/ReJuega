@@ -114,6 +114,14 @@ class AppDrawer extends ConsumerWidget {
                       },
                     ),
                     ListTile(
+                      leading: const Icon(Icons.event),
+                      title: const Text('Eventos de Recojo'),
+                      onTap: () {
+                        Navigator.pop(context);
+                        context.go(AppRoutes.pickupEventsAdmin);
+                      },
+                    ),
+                    ListTile(
                       leading: const Icon(Icons.photo_library),
                       title: const Text('Galería de Evidencias'),
                       onTap: () {
