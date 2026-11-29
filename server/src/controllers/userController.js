@@ -85,14 +85,24 @@ const UserController = {
     update: async (req, res) => {
         try {
             const { uid } = req.params;
-            const { nombre, ciudad, telefono, direccion, genero } = req.body;
+            const { nombre, ciudad, telefono, direccion, genero, fcm_token } = req.body;
+
+            console.log(`>>> UPDATE USER ${uid}:`, { nombre, telefono, ciudad, direccion, genero, fcm_token: fcm_token ? '[TOKEN]' : null });
 
             const datos = {};
-            if (nombre) datos.nombre = nombre;
-            if (ciudad) datos.ciudad = ciudad;
-            if (telefono) datos.telefono = telefono;
-            if (direccion) datos.direccion = direccion;
-            if (genero) datos.genero = genero;
+            if (nombre !== undefined) datos.nombre = nombre;
+            if (ciudad !== undefined) datos.ciudad = ciudad;
+            if (telefono !== undefined) datos.telefono = telefono;
+            if (direccion !== undefined) datos.direccion = direccion;
+            if (genero !== undefined) datos.genero = genero;
+            if (fcm_token !== undefined) datos.fcm_token = fcm_token;
+
+            if (Object.keys(datos).length === 0) {
+                return res.status(400).json({
+                    success: false,
+                    error: 'No hay campos para actualizar'
+                });
+            }
 
             const affected = await UserModel.update(uid, datos);
 
@@ -103,11 +113,13 @@ const UserController = {
                 });
             }
 
+            console.log(`>>> USER UPDATE OK: ${uid}`);
             res.status(200).json({
                 success: true,
                 message: 'Perfil actualizado exitosamente'
             });
         } catch (error) {
+            console.error('>>> USER UPDATE ERROR:', error);
             res.status(500).json({
                 success: false,
                 error: 'Error al actualizar perfil',

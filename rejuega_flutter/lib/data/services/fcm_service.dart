@@ -1,4 +1,6 @@
-// (nuevo) Servicio de notificaciones push con Firebase Cloud Messaging.
+// (modificado) Servicio de notificaciones push FCM con logging detallado y guardado de fcm_token.
+import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import '../../core/utils/logger.dart';
 import '../services/http_client.dart';
@@ -35,12 +37,12 @@ class FcmService {
     // (nuevo) Obtener y guardar el token en MySQL.
     final token = await _messaging.getToken();
     if (token != null) {
-      await _guardarToken(uid, token);
+      await _guardarToken(token);
     }
 
     // (nuevo) Escuchar cambios de token.
     _messaging.onTokenRefresh.listen((newToken) {
-      _guardarToken(uid, newToken);
+      _guardarToken(newToken);
     });
 
     // (nuevo) Manejar mensajes en primer plano.
@@ -50,14 +52,27 @@ class FcmService {
   }
 
   // (nuevo) Guarda el token en MySQL vía Node.
-  Future<void> _guardarToken(String uid, String token) async {
+  Future<void> _guardarToken(String token) async {
     try {
-      await HttpClient.instance.put('/api/users/$uid', data: {
-        'fcm_token': token,
-      });
-      AppLogger.i('>>> FCM Token guardado en MySQL');
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+      if (uid == null) {
+        AppLogger.e('No hay usuario autenticado, no se puede guardar el token');
+        return;
+      }
+
+      AppLogger.i('>>> FCM GUARDAR TOKEN para uid: $uid');
+      AppLogger.i('>>> FCM TOKEN: ${token.length > 20 ? token.substring(0, 20) : token}...');
+
+      final response = await HttpClient.instance.put(
+        '/api/users/$uid',
+        data: {'fcm_token': token},
+      );
+
+      AppLogger.i('>>> FCM TOKEN GUARDADO OK: ${response.statusCode}');
+    } on DioException catch (e) {
+      AppLogger.e('>>> FCM TOKEN ERROR → HTTP ${e.response?.statusCode} | body: ${e.response?.data}');
     } catch (e) {
-      AppLogger.w('>>> FCM Token FAIL: $e');
+      AppLogger.e('>>> FCM TOKEN ERROR: $e');
     }
   }
 }

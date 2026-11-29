@@ -1,5 +1,6 @@
-// (modificado) Puntos fijos y eventos de recojo con CRUD completo.
+// (modificado) Puntos fijos y eventos de recojo con CRUD completo y logging detallado de MySQL.
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:dio/dio.dart';
 import '../../core/utils/logger.dart';
 import '../models/app_models.dart';
 import '../services/http_client.dart';
@@ -43,25 +44,47 @@ class PuntoRecojoRepository {
 
   Future<void> crearPunto(PuntoEntregaModel p) async {
     try {
-      await HttpClient.instance.post('/api/delivery-points', data: {
-        'id': p.id, 'nombre': p.nombre, 'direccion': p.direccion,
-        'horario': p.horario, 'dias_atencion': p.dias.join(','),
-        'hora_inicio': p.horaInicio, 'hora_fin': p.horaFin,
-        'latitud': p.latitud, 'longitud': p.longitud,
-        'creado_por': p.creadoPor,
+      final resp = await HttpClient.instance.post('/api/delivery-points', data: {
+        'id': p.id,
+        'nombre': p.nombre,
+        'direccion': p.direccion,
+        'horario': p.horario.isEmpty ? null : p.horario,
+        'dias_atencion': p.dias.isEmpty ? null : p.dias.join(','),
+        'hora_inicio': p.horaInicio.isEmpty ? null : p.horaInicio,
+        'hora_fin': p.horaFin.isEmpty ? null : p.horaFin,
+        'latitud': p.latitud,
+        'longitud': p.longitud,
+        'activo': 1,
+        'creado_por': p.creadoPor.isEmpty ? null : p.creadoPor,
       });
-    } catch (e) { AppLogger.w('>>> PUNTO CREATE MySQL FAIL: $e'); }
+      AppLogger.i('>>> PUNTO CREATE MySQL OK: ${p.id} (HTTP ${resp.statusCode})');
+    } on DioException catch (e) {
+      AppLogger.e('>>> PUNTO CREATE MySQL FAIL → HTTP ${e.response?.statusCode} | body: ${e.response?.data}');
+    } catch (e) {
+      AppLogger.e('>>> PUNTO CREATE MySQL FAIL → $e');
+    }
     await _fs.collection('deliveryPoints').doc(p.id).set(p.toFirestoreMap());
   }
 
   Future<void> actualizarPunto(PuntoEntregaModel p) async {
     try {
-      await HttpClient.instance.put('/api/delivery-points/${p.id}', data: {
-        'nombre': p.nombre, 'direccion': p.direccion, 'horario': p.horario,
-        'dias_atencion': p.dias.join(','), 'hora_inicio': p.horaInicio,
-        'hora_fin': p.horaFin, 'latitud': p.latitud, 'longitud': p.longitud,
+      final resp = await HttpClient.instance.put('/api/delivery-points/${p.id}', data: {
+        'nombre': p.nombre,
+        'direccion': p.direccion,
+        'horario': p.horario.isEmpty ? null : p.horario,
+        'dias_atencion': p.dias.isEmpty ? null : p.dias.join(','),
+        'hora_inicio': p.horaInicio.isEmpty ? null : p.horaInicio,
+        'hora_fin': p.horaFin.isEmpty ? null : p.horaFin,
+        'latitud': p.latitud,
+        'longitud': p.longitud,
+        'activo': p.activo ? 1 : 0,
       });
-    } catch (e) { AppLogger.w('>>> PUNTO UPDATE MySQL FAIL: $e'); }
+      AppLogger.i('>>> PUNTO UPDATE MySQL OK: ${p.id} (HTTP ${resp.statusCode})');
+    } on DioException catch (e) {
+      AppLogger.e('>>> PUNTO UPDATE MySQL FAIL → HTTP ${e.response?.statusCode} | body: ${e.response?.data}');
+    } catch (e) {
+      AppLogger.e('>>> PUNTO UPDATE MySQL FAIL → $e');
+    }
     await _fs.collection('deliveryPoints').doc(p.id).set(p.toFirestoreMap());
   }
 
@@ -118,34 +141,48 @@ class PuntoRecojoRepository {
 
   Future<void> crearEvento(PickupEventModel e) async {
     try {
-      await HttpClient.instance.post('/api/pickup-events', data: {
-        'id': e.id, 'campaign_id': e.campaignId, 'nombre': e.nombre,
-        'lugar': e.lugar, 'direccion': e.direccion, 'fecha': e.fecha,
-        'hora': e.hora, 'latitud': e.latitud, 'longitud': e.longitud,
-        'creado_por': e.creadoPor,
+      final resp = await HttpClient.instance.post('/api/pickup-events', data: {
+        'id': e.id,
+        'campaign_id': e.campaignId,
+        'nombre': e.nombre,
+        'lugar': e.lugar.isEmpty ? null : e.lugar,
+        'direccion': e.direccion.isEmpty ? null : e.direccion,
+        'fecha': e.fecha,
+        'hora': e.hora.length == 5 ? '${e.hora}:00' : e.hora,
+        'latitud': e.latitud,
+        'longitud': e.longitud,
+        'activo': 1,
+        'creado_por': e.creadoPor.isEmpty ? null : e.creadoPor,
       });
-    } catch (err) { AppLogger.w('>>> EVENTO CREATE MySQL FAIL: $err'); }
+      AppLogger.i('>>> EVENTO CREATE MySQL OK: ${e.id} (HTTP ${resp.statusCode})');
+    } on DioException catch (err) {
+      AppLogger.e('>>> EVENTO CREATE MySQL FAIL → HTTP ${err.response?.statusCode} | body: ${err.response?.data}');
+    } catch (err) {
+      AppLogger.e('>>> EVENTO CREATE MySQL FAIL → $err');
+    }
     await _fs.collection('pickupEvents').doc(e.id).set(e.toFirestoreMap());
   }
 
   Future<void> actualizarEvento(PickupEventModel e) async {
     try {
-      await HttpClient.instance.put('/api/pickup-events/${e.id}', data: {
+      final resp = await HttpClient.instance.put('/api/pickup-events/${e.id}', data: {
         'campaign_id': e.campaignId,
         'nombre': e.nombre,
-        'lugar': e.lugar,
-        'direccion': e.direccion,
+        'lugar': e.lugar.isEmpty ? null : e.lugar,
+        'direccion': e.direccion.isEmpty ? null : e.direccion,
         'fecha': e.fecha,
-        'hora': e.hora,
+        'hora': e.hora.length == 5 ? '${e.hora}:00' : e.hora,
         'latitud': e.latitud,
         'longitud': e.longitud,
+        'activo': e.activo ? 1 : 0,
       });
-      AppLogger.i('>>> EVENTO UPDATE OK MySQL: ${e.id}');
+      AppLogger.i('>>> EVENTO UPDATE MySQL OK: ${e.id} (HTTP ${resp.statusCode})');
+    } on DioException catch (err) {
+      AppLogger.e('>>> EVENTO UPDATE MySQL FAIL → HTTP ${err.response?.statusCode} | body: ${err.response?.data}');
     } catch (err) {
-      AppLogger.w('>>> EVENTO UPDATE FAIL MySQL: $err');
+      AppLogger.e('>>> EVENTO UPDATE MySQL FAIL → $err');
     }
     await _fs.collection('pickupEvents').doc(e.id).set(e.toFirestoreMap());
-    AppLogger.i('>>> EVENTO UPDATE OK Firestore: ${e.id}');
   }
 
   // (nuevo) Eliminar evento de recojo.
