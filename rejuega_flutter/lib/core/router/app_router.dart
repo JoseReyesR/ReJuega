@@ -30,6 +30,14 @@ import '../../presentation/screens/admin/punto_form_screen.dart';
 import '../../presentation/screens/admin/evento_form_screen.dart';
 import '../../presentation/screens/admin/gallery_admin_screen.dart';
 import '../../presentation/screens/admin/user_management_screen.dart';
+import '../../presentation/screens/reports/reports_hub_screen.dart';
+import '../../presentation/screens/reports/report_executive_screen.dart';
+import '../../presentation/screens/reports/report_traceability_screen.dart';
+import '../../presentation/screens/reports/report_impact_screen.dart';
+import '../../presentation/screens/reports/report_campaigns_screen.dart';
+import '../../presentation/screens/reports/report_rejections_screen.dart';
+import '../../presentation/screens/reports/report_logistics_screen.dart';
+import '../../presentation/screens/reports/report_users_screen.dart';
 import '../../state/auth_providers.dart';
 
 class AppRoutes {
@@ -60,6 +68,14 @@ class AppRoutes {
   static const String eventoForm = '/admin/events/form/:id';
   static const String galleryAdmin = '/admin/gallery';
   static const String userManagement = '/admin/users';
+  static const String reportes = '/reportes';
+  static const String reporteEjecutivo = '/reportes/ejecutivo';
+  static const String reporteTrazabilidad = '/reportes/trazabilidad';
+  static const String reporteImpacto = '/reportes/impacto';
+  static const String reporteCampanas = '/reportes/campanas';
+  static const String reporteRechazos = '/reportes/rechazos';
+  static const String reporteLogistica = '/reportes/logistica';
+  static const String reporteUsuarios = '/reportes/usuarios';
 }
 
 final goRouterProvider = Provider<GoRouter>((ref) {
@@ -239,6 +255,46 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             path: AppRoutes.userManagement,
             name: 'userManagement',
             builder: (context, state) => const UserManagementScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.reportes,
+            name: 'reportes',
+            builder: (context, state) => const ReportsHubScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.reporteEjecutivo,
+            name: 'reporteEjecutivo',
+            builder: (context, state) => const ReportExecutiveScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.reporteTrazabilidad,
+            name: 'reporteTrazabilidad',
+            builder: (context, state) => const ReportTraceabilityScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.reporteImpacto,
+            name: 'reporteImpacto',
+            builder: (context, state) => const ReportImpactScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.reporteCampanas,
+            name: 'reporteCampanas',
+            builder: (context, state) => const ReportCampaignsScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.reporteRechazos,
+            name: 'reporteRechazos',
+            builder: (context, state) => const ReportRejectionsScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.reporteLogistica,
+            name: 'reporteLogistica',
+            builder: (context, state) => const ReportLogisticsScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.reporteUsuarios,
+            name: 'reporteUsuarios',
+            builder: (context, state) => const ReportUsersScreen(),
           ),
         ],
       ),

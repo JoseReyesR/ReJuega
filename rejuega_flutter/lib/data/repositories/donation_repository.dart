@@ -43,6 +43,18 @@ class DonationRepository {
         },
       );
 
+  // (nuevo) Historiales de varias donaciones (limitado para no saturar).
+  Future<Map<String, List<HistorialEstado>>> obtenerHistoriales(List<String> ids) async {
+    final map = <String, List<HistorialEstado>>{};
+    for (final id in ids.take(60)) {
+      try {
+        final d = await obtenerPorId(id);
+        map[id] = d.historial;
+      } catch (_) {}
+    }
+    return map;
+  }
+
   // ---------- ESCRITURA FIRESTORE CON LOG (nunca silenciosa) ----------
   // (nuevo) merge:true para no pisar campos que no manejamos.
   Future<void> _writeFirestore(String id, Map<String, dynamic> data) async {

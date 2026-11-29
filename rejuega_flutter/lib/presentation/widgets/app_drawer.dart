@@ -138,6 +138,14 @@ class AppDrawer extends ConsumerWidget {
                         context.push(AppRoutes.galleryAdmin);
                       },
                     ),
+                    ListTile(
+                      leading: const Icon(Icons.assessment),
+                      title: const Text('Reportes'),
+                      onTap: () {
+                        Navigator.pop(context);
+                        context.push(AppRoutes.reportes);
+                      },
+                    ),
                     // (existente) Gestión de Usuarios: SOLO Admin.
                     if (esAdmin)
                       ListTile(

@@ -1,6 +1,7 @@
 // (nuevo) Modelo de usuario equivalente al Usuario de Kotlin.
 // (nuevo) Se lee/escribe en Firestore colección 'users'.
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../dtos/parse_utils.dart';
 
 class UserModel {
   final String uid;
@@ -11,6 +12,7 @@ class UserModel {
   final String telefono;
   final String ciudad;
   final String genero;
+  final int fechaRegistro;
 
   const UserModel({
     required this.uid,
@@ -21,6 +23,7 @@ class UserModel {
     this.telefono = '',
     this.ciudad = '',
     this.genero = '',
+    this.fechaRegistro = 0,
   });
 
   // (nuevo) Construye desde un DocumentSnapshot de Firestore.
@@ -35,6 +38,7 @@ class UserModel {
       telefono: (data['telefono'] as String?) ?? '',
       ciudad: (data['ciudad'] as String?) ?? '',
       genero: (data['genero'] as String?) ?? '',
+      fechaRegistro: parseMillis(data['fechaRegistro']) ?? 0,
     );
   }
 
@@ -48,6 +52,7 @@ class UserModel {
         'telefono': telefono,
         'ciudad': ciudad,
         'genero': genero,
+        'fechaRegistro': fechaRegistro,
       };
 
   // (nuevo) Helpers de rol (equivalentes a esAdministrador / esGestorOAdmin).
