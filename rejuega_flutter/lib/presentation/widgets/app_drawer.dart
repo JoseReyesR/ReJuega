@@ -1,4 +1,3 @@
-// (modificado) Drawer final con todas las rutas conectadas usando context.push (sin cerrar app al presionar retroceso).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -18,7 +17,7 @@ class AppDrawer extends ConsumerWidget {
       child: SafeArea(
         child: Column(
           children: [
-            // Cabecera con datos del usuario y chip de rol.
+            // Cabecera con datos del usuario y chip de rol
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(20),
@@ -64,23 +63,24 @@ class AppDrawer extends ConsumerWidget {
               ),
             ),
 
-            // Menú completo con navegación apilada (push).
+            // Menú completo
             Expanded(
               child: ListView(
                 padding: EdgeInsets.zero,
                 children: [
-                  _item(context, Icons.home, 'Inicio', AppRoutes.home),
-                  _item(context, Icons.dns, 'Pruebas del Servidor',
-                      AppRoutes.test),
+                  // (modificado) Home usa go() para resetear la pila
+                  _item(context, Icons.home, 'Inicio', AppRoutes.home, useGo: true),
+                  _item(context, Icons.dns, 'Pruebas del Servidor', AppRoutes.test),
                   const Divider(),
 
-                  // Sección de gestión: Gestor + Admin.
+                  // Sección de gestión: Gestor + Admin
                   if (profile?.esGestorOAdmin == true) ...[
                     const Padding(
                       padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
                       child: Text('GESTIÓN',
                           style: TextStyle(fontSize: 12, color: Colors.grey)),
                     ),
+                    // (modificado) Todas estas rutas usan push() para mantener la pila
                     ListTile(
                       leading: const Icon(Icons.dashboard),
                       title: const Text('Panel de Administración'),
@@ -129,6 +129,7 @@ class AppDrawer extends ConsumerWidget {
                         context.push(AppRoutes.galleryAdmin);
                       },
                     ),
+                    // SOLO el Admin ve Gestión de Usuarios
                     if (profile?.esAdministrador == true)
                       ListTile(
                         leading: const Icon(Icons.people),
@@ -141,7 +142,7 @@ class AppDrawer extends ConsumerWidget {
                     const Divider(),
                   ],
 
-                  // Sección personal para TODOS los roles.
+                  // Sección personal para TODOS los roles
                   const Padding(
                     padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
                     child: Text('MI ESPACIO',
@@ -153,14 +154,6 @@ class AppDrawer extends ConsumerWidget {
                     onTap: () {
                       Navigator.pop(context);
                       context.push(AppRoutes.misDonaciones);
-                    },
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.map),
-                    title: const Text('Mapa de Puntos'),
-                    onTap: () {
-                      Navigator.pop(context);
-                      context.push(AppRoutes.mapa);
                     },
                   ),
                   ListTile(
@@ -214,17 +207,18 @@ class AppDrawer extends ConsumerWidget {
     );
   }
 
-  Widget _item(
-      BuildContext context, IconData icon, String label, String route) {
+  // (modificado) Helper con parámetro useGo
+  Widget _item(BuildContext context, IconData icon, String label, String route,
+      {bool useGo = false}) {
     return ListTile(
       leading: Icon(icon),
       title: Text(label),
       onTap: () {
         Navigator.pop(context);
-        if (route == AppRoutes.home) {
-          context.go(route);
+        if (useGo) {
+          context.go(route); // Home resetea la pila
         } else {
-          context.push(route);
+          context.push(route); // El resto apila para retroceso
         }
       },
     );

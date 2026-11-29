@@ -1,4 +1,4 @@
-// (nuevo) Lista de campañas con acciones de editar/cerrar/eliminar.
+// (modificado) Lista de campañas usando context.push para apilar en navegación.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -16,7 +16,10 @@ class CampaignAdminScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Gestión de Campañas')),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.go(AppRoutes.campaignForm.replaceFirst(':id', 'new')),
+        onPressed: () => context.push(
+          AppRoutes.campaignForm.replaceFirst(':id', 'new'),
+          extra: '',
+        ),
         icon: const Icon(Icons.add),
         label: const Text('Nueva'),
       ),
@@ -49,7 +52,7 @@ class CampaignAdminScreen extends ConsumerWidget {
                       ),
                       child: Text(c.estado, style: TextStyle(color: activa ? Colors.green : Colors.red)),
                     ),
-                    onTap: () => context.go(
+                    onTap: () => context.push(
                       AppRoutes.campaignForm.replaceFirst(':id', c.id),
                       extra: c.titulo,
                     ),
@@ -76,7 +79,7 @@ class CampaignAdminScreen extends ConsumerWidget {
               title: const Text('Editar'),
               onTap: () {
                 Navigator.pop(ctx);
-                context.go(
+                context.push(
                   AppRoutes.campaignForm.replaceFirst(':id', id),
                   extra: titulo,
                 );

@@ -1,4 +1,3 @@
-// (modificado) Shell con acciones superiores: huella, campana con badge y logout.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -26,13 +25,13 @@ class ShellLayout extends ConsumerWidget {
           ),
         ),
         actions: [
-          // (nuevo) Huella ecológica rápida.
+          // (modificado) Botón de huella ecológica siempre visible, usa push()
           IconButton(
             icon: const Icon(Icons.eco),
             tooltip: 'Mi Huella Ecológica',
-            onPressed: () => context.go(AppRoutes.huella),
+            onPressed: () => context.push(AppRoutes.huella),
           ),
-          // (nuevo) Campana con badge de no leídas.
+          // (modificado) Campana con badge, usa push()
           IconButton(
             icon: Badge(
               isLabelVisible: unread > 0,
@@ -40,9 +39,9 @@ class ShellLayout extends ConsumerWidget {
               child: const Icon(Icons.notifications),
             ),
             tooltip: 'Notificaciones',
-            onPressed: () => context.go(AppRoutes.notificaciones),
+            onPressed: () => context.push(AppRoutes.notificaciones),
           ),
-          // (nuevo) Logout.
+          // Logout
           IconButton(
             icon: const Icon(Icons.logout),
             tooltip: 'Cerrar sesión',
