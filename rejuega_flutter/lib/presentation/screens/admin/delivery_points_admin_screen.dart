@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
+import '../../../core/utils/location_utils.dart';
 import '../../../data/models/app_models.dart';
 import '../../../state/auth_providers.dart';
 import '../../../state/data_providers.dart';
@@ -70,9 +71,36 @@ class DeliveryPointsAdminScreen extends ConsumerWidget {
               TextField(controller: nombreCtrl, decoration: const InputDecoration(labelText: 'Nombre')),
               TextField(controller: direccionCtrl, decoration: const InputDecoration(labelText: 'Dirección')),
               TextField(controller: horarioCtrl, decoration: const InputDecoration(labelText: 'Horario')),
-              TextField(controller: latCtrl, keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Latitud')),
-              TextField(controller: lngCtrl, keyboardType: TextInputType.number,
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                        controller: latCtrl,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(labelText: 'Latitud')),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.my_location),
+                    tooltip: 'Ubicación actual',
+                    onPressed: () async {
+                      final pos = await LocationUtils.obtenerUbicacionActual();
+                      if (pos != null) {
+                        latCtrl.text = pos.latitude.toStringAsFixed(7);
+                        lngCtrl.text = pos.longitude.toStringAsFixed(7);
+                      } else {
+                        if (ctx.mounted) {
+                          ScaffoldMessenger.of(ctx).showSnackBar(
+                            const SnackBar(content: Text('No se pudo obtener la ubicación. Activa el GPS.')),
+                          );
+                        }
+                      }
+                    },
+                  ),
+                ],
+              ),
+              TextField(
+                  controller: lngCtrl,
+                  keyboardType: TextInputType.number,
                   decoration: const InputDecoration(labelText: 'Longitud')),
             ],
           ),

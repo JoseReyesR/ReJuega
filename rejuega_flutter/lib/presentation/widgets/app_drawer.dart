@@ -149,6 +149,14 @@ class AppDrawer extends ConsumerWidget {
                     },
                   ),
                   ListTile(
+                    leading: const Icon(Icons.map),
+                    title: const Text('Mapa de Puntos'),
+                    onTap: () {
+                      Navigator.pop(context);
+                      context.go(AppRoutes.mapa);
+                    },
+                  ),
+                  ListTile(
                     leading: const Icon(Icons.eco),
                     title: const Text('Mi Huella Ecológica'),
                     onTap: () {

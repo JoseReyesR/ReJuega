@@ -66,6 +66,21 @@ class PuntoRecojoRepository {
   }
 
   // ---------- EVENTOS ----------
+  Future<List<PickupEventModel>> obtenerTodosEventos() => nodeFirst(
+        tag: 'EVENTOS_ALL',
+        node: () async {
+          final res = await HttpClient.instance.get('/api/pickup-events');
+          final list = (res.data['data'] as List<dynamic>? ?? []);
+          return list
+              .map((e) => PickupEventModel.fromFirestoreMap(Map<String, dynamic>.from(e as Map)))
+              .toList();
+        },
+        respaldo: () async {
+          final snap = await _fs.collection('pickupEvents').get();
+          return snap.docs.map(PickupEventModel.fromFirestore).toList();
+        },
+      );
+
   Future<List<PickupEventModel>> obtenerEventosPorCampaign(String campaignId) => nodeFirst(
         tag: 'EVENTOS',
         node: () async {

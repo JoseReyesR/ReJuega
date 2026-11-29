@@ -19,6 +19,7 @@ import '../../presentation/screens/profile/profile_screen.dart';
 import '../../presentation/screens/notification/notification_screen.dart';
 import '../../presentation/screens/impact/mi_huella_ecologica_screen.dart';
 import '../../presentation/screens/impact/impacto_ambiental_screen.dart';
+import '../../presentation/screens/map/map_screen.dart';
 import '../../presentation/screens/admin/admin_dashboard_screen.dart';
 import '../../presentation/screens/admin/campaign_admin_screen.dart';
 import '../../presentation/screens/admin/campaign_form_screen.dart';
@@ -45,6 +46,7 @@ class AppRoutes {
   static const String notificaciones = '/notificaciones';
   static const String huella = '/huella';
   static const String impacto = '/impacto';
+  static const String mapa = '/mapa';
   static const String adminDashboard = '/admin';
   static const String campaignAdmin = '/admin/campaigns';
   static const String campaignForm = '/admin/campaigns/:id';
@@ -168,6 +170,11 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             path: AppRoutes.impacto,
             name: 'impacto',
             builder: (context, state) => const ImpactoAmbientalScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.mapa,
+            name: 'mapa',
+            builder: (context, state) => const MapScreen(),
           ),
           GoRoute(
             path: AppRoutes.adminDashboard,

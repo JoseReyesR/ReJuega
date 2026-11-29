@@ -39,3 +39,8 @@ final allDonationsProvider = FutureProvider<List<DonationModel>>(
 final galleryByCampaignProvider = FutureProvider.family<List<EvidenciaModel>, String>(
   (ref, campaignId) => ref.watch(galleryRepositoryProvider).obtenerPorCampaign(campaignId),
 );
+
+// (nuevo) Todos los eventos de recojo activos.
+final pickupEventsProvider = FutureProvider<List<PickupEventModel>>(
+  (ref) => ref.watch(puntoRecojoRepositoryProvider).obtenerTodosEventos(),
+);
