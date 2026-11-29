@@ -1,4 +1,5 @@
-// (nuevo) Pantalla completa de crear/editar evento de recojo.
+// (modificado) Pantalla de crear/editar evento con sugerencias de dirección debounceadas y pickers.
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -30,8 +31,10 @@ class _EventoFormScreenState extends ConsumerState<EventoFormScreen> {
 
   String? _campaignId;
   List<GeoResult> _sugerencias = [];
+  bool _buscando = false;
   bool _isLoading = false;
   bool _cargando = false;
+  Timer? _debounce;
 
   bool get esNuevo => widget.eventoId == 'new';
 
@@ -66,13 +69,22 @@ class _EventoFormScreenState extends ConsumerState<EventoFormScreen> {
     if (mounted) setState(() => _cargando = false);
   }
 
-  Future<void> _buscarDireccion(String query) async {
-    if (query.trim().length < 3) {
+  void _onDireccionChanged(String value) {
+    _debounce?.cancel();
+    if (value.trim().length < 3) {
       setState(() => _sugerencias = []);
       return;
     }
-    final resultados = await GeocodingService.buscarDireccion(query);
-    if (mounted) setState(() => _sugerencias = resultados);
+    _debounce = Timer(const Duration(milliseconds: 500), () async {
+      setState(() => _buscando = true);
+      final res = await GeocodingService.buscarDireccion(value);
+      if (mounted) {
+        setState(() {
+          _sugerencias = res;
+          _buscando = false;
+        });
+      }
+    });
   }
 
   Future<void> _usarGps() async {
@@ -201,6 +213,7 @@ class _EventoFormScreenState extends ConsumerState<EventoFormScreen> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _nombreCtrl.dispose();
     _lugarCtrl.dispose();
     _direccionCtrl.dispose();
@@ -235,7 +248,7 @@ class _EventoFormScreenState extends ConsumerState<EventoFormScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            // (nuevo) Campaña.
+            // Campaña.
             campanasAsync.when(
               loading: () => const LinearProgressIndicator(),
               error: (e, _) => Text('Error campañas: $e'),
@@ -276,49 +289,58 @@ class _EventoFormScreenState extends ConsumerState<EventoFormScreen> {
             ),
             const SizedBox(height: 20),
 
-            // (nuevo) Dirección con autocompletado.
+            // Dirección con autocompletado y debounce.
             TextFormField(
               controller: _direccionCtrl,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Dirección',
-                prefixIcon: Icon(Icons.search),
-                helperText: 'Escribe al menos 3 letras para buscar',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _buscando
+                    ? const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2)),
+                      )
+                    : null,
+                helperText: 'Escribe para ver sugerencias',
               ),
-              onChanged: _buscarDireccion,
+              onChanged: _onDireccionChanged,
             ),
 
             if (_sugerencias.isNotEmpty)
-              Container(
+              Card(
                 margin: const EdgeInsets.only(top: 4),
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey.shade300),
-                  borderRadius: BorderRadius.circular(8),
-                ),
                 child: Column(
-                  children: _sugerencias.map((s) => ListTile(
-                    dense: true,
-                    leading: const Icon(Icons.place, size: 18),
-                    title: Text(s.displayName, style: const TextStyle(fontSize: 12)),
-                    onTap: () {
-                      setState(() {
-                        _direccionCtrl.text = s.displayName;
-                        _latCtrl.text = s.latitud.toStringAsFixed(7);
-                        _lngCtrl.text = s.longitud.toStringAsFixed(7);
-                        _sugerencias = [];
-                      });
-                    },
-                  )).toList(),
+                  children: _sugerencias
+                      .map((s) => ListTile(
+                            dense: true,
+                            leading: const Icon(Icons.place, size: 18),
+                            title: Text(s.displayName,
+                                style: const TextStyle(fontSize: 12)),
+                            onTap: () {
+                              setState(() {
+                                _direccionCtrl.text = s.displayName;
+                                _latCtrl.text = s.latitud.toStringAsFixed(7);
+                                _lngCtrl.text = s.longitud.toStringAsFixed(7);
+                                _sugerencias = [];
+                              });
+                            },
+                          ))
+                      .toList(),
                 ),
               ),
             const SizedBox(height: 20),
 
-            // (nuevo) Coordenadas.
+            // Coordenadas.
             Row(
               children: [
                 Expanded(
                   child: TextFormField(
                     controller: _latCtrl,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
                     decoration: const InputDecoration(labelText: 'Latitud *'),
                   ),
                 ),
@@ -326,7 +348,8 @@ class _EventoFormScreenState extends ConsumerState<EventoFormScreen> {
                 Expanded(
                   child: TextFormField(
                     controller: _lngCtrl,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
                     decoration: const InputDecoration(labelText: 'Longitud *'),
                   ),
                 ),
@@ -338,7 +361,7 @@ class _EventoFormScreenState extends ConsumerState<EventoFormScreen> {
             ),
             const SizedBox(height: 20),
 
-            // (nuevo) Fecha y hora.
+            // Fecha y hora.
             Row(
               children: [
                 Expanded(
@@ -364,7 +387,8 @@ class _EventoFormScreenState extends ConsumerState<EventoFormScreen> {
                       prefixIcon: Icon(Icons.access_time),
                     ),
                     onTap: _seleccionarHora,
-                    validator: (v) => (v == null || v.isEmpty) ? 'Obligatoria' : null,
+                    validator: (v) =>
+                        (v == null || v.isEmpty) ? 'Obligatoria' : null,
                   ),
                 ),
               ],
@@ -375,7 +399,8 @@ class _EventoFormScreenState extends ConsumerState<EventoFormScreen> {
               onPressed: _isLoading ? null : _guardar,
               icon: _isLoading
                   ? const SizedBox(
-                      width: 18, height: 18,
+                      width: 18,
+                      height: 18,
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: Colors.white),
                     )

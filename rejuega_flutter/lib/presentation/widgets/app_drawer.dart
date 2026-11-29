@@ -1,4 +1,4 @@
-// (modificado) Drawer final con todas las rutas conectadas (sin placeholders).
+// (modificado) Drawer final con todas las rutas conectadas usando context.push (sin cerrar app al presionar retroceso).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -18,7 +18,7 @@ class AppDrawer extends ConsumerWidget {
       child: SafeArea(
         child: Column(
           children: [
-            // (existente) Cabecera con datos del usuario y chip de rol.
+            // Cabecera con datos del usuario y chip de rol.
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(20),
@@ -64,7 +64,7 @@ class AppDrawer extends ConsumerWidget {
               ),
             ),
 
-            // (modificado) Menú completo con navegación REAL a todas las pantallas.
+            // Menú completo con navegación apilada (push).
             Expanded(
               child: ListView(
                 padding: EdgeInsets.zero,
@@ -74,7 +74,7 @@ class AppDrawer extends ConsumerWidget {
                       AppRoutes.test),
                   const Divider(),
 
-                  // (modificado) Sección de gestión: Gestor + Admin.
+                  // Sección de gestión: Gestor + Admin.
                   if (profile?.esGestorOAdmin == true) ...[
                     const Padding(
                       padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
@@ -86,7 +86,7 @@ class AppDrawer extends ConsumerWidget {
                       title: const Text('Panel de Administración'),
                       onTap: () {
                         Navigator.pop(context);
-                        context.go(AppRoutes.adminDashboard);
+                        context.push(AppRoutes.adminDashboard);
                       },
                     ),
                     ListTile(
@@ -94,7 +94,7 @@ class AppDrawer extends ConsumerWidget {
                       title: const Text('Gestión de Campañas'),
                       onTap: () {
                         Navigator.pop(context);
-                        context.go(AppRoutes.campaignAdmin);
+                        context.push(AppRoutes.campaignAdmin);
                       },
                     ),
                     ListTile(
@@ -102,7 +102,7 @@ class AppDrawer extends ConsumerWidget {
                       title: const Text('Revisar Donaciones'),
                       onTap: () {
                         Navigator.pop(context);
-                        context.go(AppRoutes.donationAdmin);
+                        context.push(AppRoutes.donationAdmin);
                       },
                     ),
                     ListTile(
@@ -110,7 +110,7 @@ class AppDrawer extends ConsumerWidget {
                       title: const Text('Puntos de Recojo'),
                       onTap: () {
                         Navigator.pop(context);
-                        context.go(AppRoutes.deliveryPointsAdmin);
+                        context.push(AppRoutes.deliveryPointsAdmin);
                       },
                     ),
                     ListTile(
@@ -118,7 +118,7 @@ class AppDrawer extends ConsumerWidget {
                       title: const Text('Eventos de Recojo'),
                       onTap: () {
                         Navigator.pop(context);
-                        context.go(AppRoutes.pickupEventsAdmin);
+                        context.push(AppRoutes.pickupEventsAdmin);
                       },
                     ),
                     ListTile(
@@ -126,23 +126,22 @@ class AppDrawer extends ConsumerWidget {
                       title: const Text('Galería de Evidencias'),
                       onTap: () {
                         Navigator.pop(context);
-                        context.go(AppRoutes.galleryAdmin);
+                        context.push(AppRoutes.galleryAdmin);
                       },
                     ),
-                    // (modificado) SOLO el Admin ve Gestión de Usuarios.
                     if (profile?.esAdministrador == true)
                       ListTile(
                         leading: const Icon(Icons.people),
                         title: const Text('Gestión de Usuarios'),
                         onTap: () {
                           Navigator.pop(context);
-                          context.go(AppRoutes.userManagement);
+                          context.push(AppRoutes.userManagement);
                         },
                       ),
                     const Divider(),
                   ],
 
-                  // (modificado) Sección personal para TODOS los roles.
+                  // Sección personal para TODOS los roles.
                   const Padding(
                     padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
                     child: Text('MI ESPACIO',
@@ -153,7 +152,7 @@ class AppDrawer extends ConsumerWidget {
                     title: const Text('Mis Donaciones'),
                     onTap: () {
                       Navigator.pop(context);
-                      context.go(AppRoutes.misDonaciones);
+                      context.push(AppRoutes.misDonaciones);
                     },
                   ),
                   ListTile(
@@ -161,7 +160,7 @@ class AppDrawer extends ConsumerWidget {
                     title: const Text('Mapa de Puntos'),
                     onTap: () {
                       Navigator.pop(context);
-                      context.go(AppRoutes.mapa);
+                      context.push(AppRoutes.mapa);
                     },
                   ),
                   ListTile(
@@ -169,7 +168,7 @@ class AppDrawer extends ConsumerWidget {
                     title: const Text('Mi Huella Ecológica'),
                     onTap: () {
                       Navigator.pop(context);
-                      context.go(AppRoutes.huella);
+                      context.push(AppRoutes.huella);
                     },
                   ),
                   ListTile(
@@ -177,7 +176,7 @@ class AppDrawer extends ConsumerWidget {
                     title: const Text('Impacto Ambiental'),
                     onTap: () {
                       Navigator.pop(context);
-                      context.go(AppRoutes.impacto);
+                      context.push(AppRoutes.impacto);
                     },
                   ),
                   ListTile(
@@ -185,7 +184,7 @@ class AppDrawer extends ConsumerWidget {
                     title: const Text('Notificaciones'),
                     onTap: () {
                       Navigator.pop(context);
-                      context.go(AppRoutes.notificaciones);
+                      context.push(AppRoutes.notificaciones);
                     },
                   ),
                   ListTile(
@@ -193,7 +192,7 @@ class AppDrawer extends ConsumerWidget {
                     title: const Text('Mi Perfil'),
                     onTap: () {
                       Navigator.pop(context);
-                      context.go(AppRoutes.perfil);
+                      context.push(AppRoutes.perfil);
                     },
                   ),
                   const Divider(),
@@ -222,7 +221,11 @@ class AppDrawer extends ConsumerWidget {
       title: Text(label),
       onTap: () {
         Navigator.pop(context);
-        context.go(route);
+        if (route == AppRoutes.home) {
+          context.go(route);
+        } else {
+          context.push(route);
+        }
       },
     );
   }
