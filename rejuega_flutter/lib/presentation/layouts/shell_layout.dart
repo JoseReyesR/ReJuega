@@ -1,3 +1,6 @@
+// (modificado) Toolbar segmentado por rol:
+// (modificado) - La hojita (Mi Huella Ecológica) SOLO aparece para Donante.
+// (modificado) - Campana y logout aparecen para todos los roles.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,8 +15,11 @@ class ShellLayout extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final uid = ref.watch(currentUserProvider).value?.uid;
-    final unread = uid == null ? 0 : (ref.watch(unreadCountProvider(uid)).value ?? 0);
+    final profile = ref.watch(currentUserProvider).value;
+    final esGestorOAdmin = profile?.esGestorOAdmin ?? false;
+    final uid = profile?.uid;
+    final unread =
+        uid == null ? 0 : (ref.watch(unreadCountProvider(uid)).value ?? 0);
 
     return Scaffold(
       appBar: AppBar(
@@ -25,13 +31,14 @@ class ShellLayout extends ConsumerWidget {
           ),
         ),
         actions: [
-          // (modificado) Botón de huella ecológica siempre visible, usa push()
-          IconButton(
-            icon: const Icon(Icons.eco),
-            tooltip: 'Mi Huella Ecológica',
-            onPressed: () => context.push(AppRoutes.huella),
-          ),
-          // (modificado) Campana con badge, usa push()
+          // (modificado) Hojita de Huella Ecológica: SOLO rol Donante.
+          if (profile != null && !esGestorOAdmin)
+            IconButton(
+              icon: const Icon(Icons.eco),
+              tooltip: 'Mi Huella Ecológica',
+              onPressed: () => context.push(AppRoutes.huella),
+            ),
+          // (existente) Campana con badge: todos los roles.
           IconButton(
             icon: Badge(
               isLabelVisible: unread > 0,
@@ -41,7 +48,7 @@ class ShellLayout extends ConsumerWidget {
             tooltip: 'Notificaciones',
             onPressed: () => context.push(AppRoutes.notificaciones),
           ),
-          // Logout
+          // (existente) Logout: todos los roles.
           IconButton(
             icon: const Icon(Icons.logout),
             tooltip: 'Cerrar sesión',

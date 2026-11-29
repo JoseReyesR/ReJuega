@@ -1,3 +1,7 @@
+// (modificado) Menú lateral segmentado por rol:
+// (modificado) - Donante: sin "Pruebas del Servidor" ni GESTIÓN.
+// (modificado) - Gestor/Admin: sin opciones de donante (Mis Donaciones, Mapa, Huella, Impacto).
+// (modificado) - Todos conservan Notificaciones y Mi Perfil.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,14 +14,15 @@ class AppDrawer extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final profileAsync = ref.watch(currentUserProvider);
-    final profile = profileAsync.value;
+    final profile = ref.watch(currentUserProvider).value;
+    final esGestorOAdmin = profile?.esGestorOAdmin ?? false;
+    final esAdmin = profile?.esAdministrador ?? false;
 
     return Drawer(
       child: SafeArea(
         child: Column(
           children: [
-            // Cabecera con datos del usuario y chip de rol
+            // (existente) Cabecera con datos del usuario y chip de rol.
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(20),
@@ -63,24 +68,28 @@ class AppDrawer extends ConsumerWidget {
               ),
             ),
 
-            // Menú completo
             Expanded(
               child: ListView(
                 padding: EdgeInsets.zero,
                 children: [
-                  // (modificado) Home usa go() para resetear la pila
-                  _item(context, Icons.home, 'Inicio', AppRoutes.home, useGo: true),
-                  _item(context, Icons.dns, 'Pruebas del Servidor', AppRoutes.test),
+                  // (existente) Inicio para todos (resetea la pila).
+                  _item(context, Icons.home, 'Inicio', AppRoutes.home,
+                      useGo: true),
+
+                  // (modificado) Pruebas del Servidor: SOLO Gestor y Admin.
+                  if (esGestorOAdmin)
+                    _item(context, Icons.dns, 'Pruebas del Servidor',
+                        AppRoutes.test),
                   const Divider(),
 
-                  // Sección de gestión: Gestor + Admin
-                  if (profile?.esGestorOAdmin == true) ...[
+                  // (modificado) Sección GESTIÓN: SOLO Gestor y Admin.
+                  if (esGestorOAdmin) ...[
                     const Padding(
                       padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
                       child: Text('GESTIÓN',
-                          style: TextStyle(fontSize: 12, color: Colors.grey)),
+                          style:
+                              TextStyle(fontSize: 12, color: Colors.grey)),
                     ),
-                    // (modificado) Todas estas rutas usan push() para mantener la pila
                     ListTile(
                       leading: const Icon(Icons.dashboard),
                       title: const Text('Panel de Administración'),
@@ -129,8 +138,8 @@ class AppDrawer extends ConsumerWidget {
                         context.push(AppRoutes.galleryAdmin);
                       },
                     ),
-                    // SOLO el Admin ve Gestión de Usuarios
-                    if (profile?.esAdministrador == true)
+                    // (existente) Gestión de Usuarios: SOLO Admin.
+                    if (esAdmin)
                       ListTile(
                         leading: const Icon(Icons.people),
                         title: const Text('Gestión de Usuarios'),
@@ -142,35 +151,54 @@ class AppDrawer extends ConsumerWidget {
                     const Divider(),
                   ],
 
-                  // Sección personal para TODOS los roles
+                  // (modificado) Sección de DONANTE: SOLO rol Donante.
+                  if (!esGestorOAdmin) ...[
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
+                      child: Text('MIS DONACIONES',
+                          style:
+                              TextStyle(fontSize: 12, color: Colors.grey)),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.volunteer_activism),
+                      title: const Text('Mis Donaciones'),
+                      onTap: () {
+                        Navigator.pop(context);
+                        context.push(AppRoutes.misDonaciones);
+                      },
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.map),
+                      title: const Text('Mapa de Puntos'),
+                      onTap: () {
+                        Navigator.pop(context);
+                        context.push(AppRoutes.mapa);
+                      },
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.eco),
+                      title: const Text('Mi Huella Ecológica'),
+                      onTap: () {
+                        Navigator.pop(context);
+                        context.push(AppRoutes.huella);
+                      },
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.emoji_nature),
+                      title: const Text('Impacto Ambiental'),
+                      onTap: () {
+                        Navigator.pop(context);
+                        context.push(AppRoutes.impacto);
+                      },
+                    ),
+                    const Divider(),
+                  ],
+
+                  // (modificado) Sección GENERAL: todos los roles.
                   const Padding(
                     padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
-                    child: Text('MI ESPACIO',
+                    child: Text('GENERAL',
                         style: TextStyle(fontSize: 12, color: Colors.grey)),
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.volunteer_activism),
-                    title: const Text('Mis Donaciones'),
-                    onTap: () {
-                      Navigator.pop(context);
-                      context.push(AppRoutes.misDonaciones);
-                    },
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.eco),
-                    title: const Text('Mi Huella Ecológica'),
-                    onTap: () {
-                      Navigator.pop(context);
-                      context.push(AppRoutes.huella);
-                    },
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.emoji_nature),
-                    title: const Text('Impacto Ambiental'),
-                    onTap: () {
-                      Navigator.pop(context);
-                      context.push(AppRoutes.impacto);
-                    },
                   ),
                   ListTile(
                     leading: const Icon(Icons.notifications),
@@ -207,7 +235,7 @@ class AppDrawer extends ConsumerWidget {
     );
   }
 
-  // (modificado) Helper con parámetro useGo
+  // (existente) Helper de item con push/go.
   Widget _item(BuildContext context, IconData icon, String label, String route,
       {bool useGo = false}) {
     return ListTile(
@@ -216,9 +244,9 @@ class AppDrawer extends ConsumerWidget {
       onTap: () {
         Navigator.pop(context);
         if (useGo) {
-          context.go(route); // Home resetea la pila
+          context.go(route);
         } else {
-          context.push(route); // El resto apila para retroceso
+          context.push(route);
         }
       },
     );
