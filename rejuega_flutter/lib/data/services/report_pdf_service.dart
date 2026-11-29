@@ -1,8 +1,9 @@
 // (fix) Compatible con pdf 3.13.1:
 // (fix) - crossAxisAlignment (no "cross")
-// (fix) - paths dibujados directo en el canvas (no existe PdfPath())
+// (fix) - paths dibujados directo en el canvas con curveTo()
 // (fix) - barras con Stack de ancho fijo (no existe FractionallySizedBox)
 // (fix) - sin TextOverflow.ellipsis (no existe en pdf)
+// (fix) - normalización _safe() para caracteres Unicode no soportados por Helvetica (Latin-1)
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -37,6 +38,22 @@ class ReportPdfService {
   static const _verde = PdfColor.fromInt(0xFF388E3C);
   static const _verdeClaro = PdfColor.fromInt(0xFFE8F5E9);
 
+  // (fix) Normaliza texto para las fuentes estándar del PDF.
+  // (fix) Helvetica soporta Latin-1, pero no subíndices Unicode ni flechas.
+  static String _safe(String? s) {
+    if (s == null) return '';
+    return s
+        .replaceAll('₂', '²')       // CO₂  → CO²  (superíndice sí está en Helvetica)
+        .replaceAll('→', ' a ')     // 30/10 → 30/11  (palabra en vez de flecha)
+        .replaceAll('✓', '(ok)')
+        .replaceAll('✗', '(x)')
+        .replaceAll('•', '-')
+        .replaceAll('—', '-')
+        .replaceAll('–', '-')
+        .replaceAll('€', 'EUR')
+        .replaceAll('£', 'GBP');
+  }
+
   // (nuevo) Exportación genérica con vista previa / imprimir / compartir.
   static Future<void> exportar({
     required ReportMeta meta,
@@ -47,24 +64,43 @@ class ReportPdfService {
     List<List<String>> tabla = const [],
     String? tituloTabla,
   }) async {
+    // (fix) Normaliza TODO antes de dibujar. Las pantallas siguen mostrando
+    // (fix) CO₂ y →, pero el PDF los convierte automáticamente.
+    final safeMeta = ReportMeta(
+      titulo: _safe(meta.titulo),
+      periodo: _safe(meta.periodo),
+      generadoPor: _safe(meta.generadoPor),
+      filtros: _safe(meta.filtros),
+    );
+    final safeKpis = kpis
+        .map((k) => KpiPdf(_safe(k.valor), _safe(k.etiqueta)))
+        .toList();
+    final safeBarras = barras
+        .map((b) => BarraPdf(_safe(b.etiqueta), b.valor, _safe(b.suffix)))
+        .toList();
+    final safeHeaders = headers.map(_safe).toList();
+    final safeTabla = tabla.map((row) => row.map(_safe).toList()).toList();
+    final safeTituloBarras = tituloBarras == null ? null : _safe(tituloBarras);
+    final safeTituloTabla = tituloTabla == null ? null : _safe(tituloTabla);
+
     final doc = pw.Document();
     doc.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.fromLTRB(24, 16, 24, 28),
-        header: (ctx) => _header(meta),
+        header: (ctx) => _header(safeMeta),
         footer: (ctx) => _footer(ctx),
         build: (ctx) => [
-          _kpis(kpis),
-          if (barras.isNotEmpty) ...[
+          _kpis(safeKpis),
+          if (safeBarras.isNotEmpty) ...[
             pw.SizedBox(height: 14),
-            _section(tituloBarras ?? 'Distribución'),
-            _barras(barras),
+            _section(safeTituloBarras ?? 'Distribución'),
+            _barras(safeBarras),
           ],
-          if (tabla.isNotEmpty) ...[
+          if (safeTabla.isNotEmpty) ...[
             pw.SizedBox(height: 14),
-            _section(tituloTabla ?? 'Detalle'),
-            _tabla(headers, tabla),
+            _section(safeTituloTabla ?? 'Detalle'),
+            _tabla(safeHeaders, safeTabla),
           ],
         ],
       ),
@@ -74,7 +110,7 @@ class ReportPdfService {
 
   // ---------- ENCABEZADO ----------
   static pw.Widget _header(ReportMeta meta) => pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,   // (fix)
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
           pw.Container(
             padding: const pw.EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -83,12 +119,12 @@ class ReportPdfService {
               borderRadius: pw.BorderRadius.circular(8),
             ),
             child: pw.Row(
-              crossAxisAlignment: pw.CrossAxisAlignment.center,   // (fix)
+              crossAxisAlignment: pw.CrossAxisAlignment.center,
               children: [
                 pw.CustomPaint(size: const PdfPoint(26, 26), painter: _hoja),
                 pw.SizedBox(width: 10),
                 pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.start,   // (fix)
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
                     pw.Text('ReJuega',
                         style: pw.TextStyle(
@@ -270,9 +306,9 @@ class ReportPdfService {
         child: pw.Row(
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           children: [
-            pw.Text('Documento interno – ReJuega',
+            pw.Text('Documento interno - ReJuega',
                 style: const pw.TextStyle(fontSize: 7, color: PdfColors.grey600)),
-            pw.Text('Página ${ctx.pageNumber} de ${ctx.pagesCount}',
+            pw.Text('Pagina ${ctx.pageNumber} de ${ctx.pagesCount}',
                 style: const pw.TextStyle(fontSize: 7, color: PdfColors.grey600)),
           ],
         ),
