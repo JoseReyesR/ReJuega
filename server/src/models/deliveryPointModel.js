@@ -47,6 +47,11 @@ const DeliveryPointModel = {
             [activo, id]
         );
         return result.affectedRows;
+    },
+
+    delete: async (id) => {
+        const [result] = await db.execute('DELETE FROM delivery_points WHERE id = ?', [id]);
+        return result.affectedRows;
     }
 };
 

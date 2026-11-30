@@ -93,7 +93,6 @@ class CampaignNodeDto {
         fechaCreacion: parseMillis(j['fecha_creacion']),
       );
 
-  // (nuevo) Para POST/PUT hacia Node.
   Map<String, dynamic> toJson() => {
         'id': id,
         'titulo': titulo,
@@ -134,11 +133,17 @@ class DonationNodeDto {
   final double co2AhorradoKg;
   final int? fechaRegistro;
   final List<HistorialNodeDto> historial;
+
+  // Aliases para compatibilidad con pruebas y repositorios
+  String get uid => userId;
+  String get campaignFirestoreId => campaignId;
+  String get nombre => nombreJuguete;
+
   DonationNodeDto({
     required this.id,
-    required this.userId,
-    required this.campaignId,
-    required this.nombreJuguete,
+    String? userId,
+    String? campaignId,
+    String? nombreJuguete,
     required this.descripcion,
     required this.condicion,
     required this.fotoUrl,
@@ -148,12 +153,18 @@ class DonationNodeDto {
     required this.co2AhorradoKg,
     this.fechaRegistro,
     this.historial = const [],
-  });
+    String? uid,
+    String? campaignFirestoreId,
+    String? nombre,
+  })  : userId = userId ?? uid ?? '',
+        campaignId = campaignId ?? campaignFirestoreId ?? '',
+        nombreJuguete = nombreJuguete ?? nombre ?? '';
+
   factory DonationNodeDto.fromJson(Map<String, dynamic> j) => DonationNodeDto(
         id: parseStr(j['id']),
-        userId: parseStr(j['user_id']),
-        campaignId: parseStr(j['campaign_id']),
-        nombreJuguete: parseStr(j['nombre_juguete']),
+        userId: parseStr(j['user_id'] ?? j['uid']),
+        campaignId: parseStr(j['campaign_id'] ?? j['campaignFirestoreId']),
+        nombreJuguete: parseStr(j['nombre_juguete'] ?? j['nombre']),
         descripcion: parseStr(j['descripcion']),
         condicion: parseStr(j['condicion']),
         fotoUrl: parseStr(j['foto_url']),
@@ -165,6 +176,40 @@ class DonationNodeDto {
         historial: (j['historial'] as List<dynamic>? ?? [])
             .map((e) => HistorialNodeDto.fromJson(Map<String, dynamic>.from(e as Map)))
             .toList(),
+      );
+
+  DonationNodeDto copyWith({
+    String? id,
+    String? userId,
+    String? campaignId,
+    String? nombreJuguete,
+    String? descripcion,
+    String? condicion,
+    String? fotoUrl,
+    String? estadoTrazabilidad,
+    String? motivoRechazo,
+    String? materialTipo,
+    double? co2AhorradoKg,
+    int? fechaRegistro,
+    List<HistorialNodeDto>? historial,
+    String? uid,
+    String? campaignFirestoreId,
+    String? nombre,
+  }) =>
+      DonationNodeDto(
+        id: id ?? this.id,
+        userId: userId ?? uid ?? this.userId,
+        campaignId: campaignId ?? campaignFirestoreId ?? this.campaignId,
+        nombreJuguete: nombreJuguete ?? nombre ?? this.nombreJuguete,
+        descripcion: descripcion ?? this.descripcion,
+        condicion: condicion ?? this.condicion,
+        fotoUrl: fotoUrl ?? this.fotoUrl,
+        estadoTrazabilidad: estadoTrazabilidad ?? this.estadoTrazabilidad,
+        motivoRechazo: motivoRechazo ?? this.motivoRechazo,
+        materialTipo: materialTipo ?? this.materialTipo,
+        co2AhorradoKg: co2AhorradoKg ?? this.co2AhorradoKg,
+        fechaRegistro: fechaRegistro ?? this.fechaRegistro,
+        historial: historial ?? this.historial,
       );
 
   Map<String, dynamic> toJson() => {
@@ -184,6 +229,8 @@ class DonationNodeDto {
 
 // ---------- PUNTOS Y EVENTOS ----------
 
+typedef PuntoEntregaNodeDto = DeliveryPointNodeDto;
+
 class DeliveryPointNodeDto {
   final String id;
   final String nombre;
@@ -196,20 +243,79 @@ class DeliveryPointNodeDto {
   final double longitud;
   final bool activo;
   final String creadoPor;
+
+  String get dias => diasAtencion;
+
   DeliveryPointNodeDto({
-    required this.id, required this.nombre, required this.direccion,
-    required this.horario, required this.diasAtencion, required this.horaInicio,
-    required this.horaFin, required this.latitud, required this.longitud,
-    required this.activo, required this.creadoPor,
-  });
+    required this.id,
+    required this.nombre,
+    required this.direccion,
+    required this.horario,
+    String? diasAtencion,
+    required this.horaInicio,
+    required this.horaFin,
+    required this.latitud,
+    required this.longitud,
+    required dynamic activo,
+    required this.creadoPor,
+    String? dias,
+  })  : diasAtencion = diasAtencion ?? dias ?? '',
+        activo = (activo is bool) ? activo : (parseInt(activo) == 1);
+
   factory DeliveryPointNodeDto.fromJson(Map<String, dynamic> j) => DeliveryPointNodeDto(
-        id: parseStr(j['id']), nombre: parseStr(j['nombre']),
-        direccion: parseStr(j['direccion']), horario: parseStr(j['horario']),
-        diasAtencion: parseStr(j['dias_atencion']), horaInicio: parseStr(j['hora_inicio']),
-        horaFin: parseStr(j['hora_fin']), latitud: parseDouble(j['latitud']),
-        longitud: parseDouble(j['longitud']), activo: parseBool(j['activo']),
+        id: parseStr(j['id']),
+        nombre: parseStr(j['nombre']),
+        direccion: parseStr(j['direccion']),
+        horario: parseStr(j['horario']),
+        diasAtencion: parseStr(j['dias_atencion'] ?? j['dias']),
+        horaInicio: parseStr(j['hora_inicio']),
+        horaFin: parseStr(j['hora_fin']),
+        latitud: parseDouble(j['latitud']),
+        longitud: parseDouble(j['longitud']),
+        activo: j['activo'],
         creadoPor: parseStr(j['creado_por']),
       );
+
+  DeliveryPointNodeDto copyWith({
+    String? id,
+    String? nombre,
+    String? direccion,
+    String? horario,
+    String? diasAtencion,
+    String? horaInicio,
+    String? horaFin,
+    double? latitud,
+    double? longitud,
+    dynamic activo,
+    String? creadoPor,
+  }) =>
+      DeliveryPointNodeDto(
+        id: id ?? this.id,
+        nombre: nombre ?? this.nombre,
+        direccion: direccion ?? this.direccion,
+        horario: horario ?? this.horario,
+        diasAtencion: diasAtencion ?? this.diasAtencion,
+        horaInicio: horaInicio ?? this.horaInicio,
+        horaFin: horaFin ?? this.horaFin,
+        latitud: latitud ?? this.latitud,
+        longitud: longitud ?? this.longitud,
+        activo: activo ?? this.activo,
+        creadoPor: creadoPor ?? this.creadoPor,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'nombre': nombre,
+        'direccion': direccion,
+        'horario': horario,
+        'dias_atencion': diasAtencion,
+        'hora_inicio': horaInicio,
+        'hora_fin': horaFin,
+        'latitud': latitud,
+        'longitud': longitud,
+        'activo': activo ? 1 : 0,
+        'creado_por': creadoPor,
+      };
 }
 
 class PickupEventNodeDto {
@@ -224,23 +330,80 @@ class PickupEventNodeDto {
   final double longitud;
   final bool activo;
   final String creadoPor;
+
   PickupEventNodeDto({
-    required this.id, required this.campaignId, required this.nombre,
-    required this.lugar, required this.direccion, required this.fecha,
-    required this.hora, required this.latitud, required this.longitud,
-    required this.activo, required this.creadoPor,
-  });
+    required this.id,
+    required this.campaignId,
+    required this.nombre,
+    required this.lugar,
+    required this.direccion,
+    required this.fecha,
+    required this.hora,
+    required this.latitud,
+    required this.longitud,
+    required dynamic activo,
+    required this.creadoPor,
+  }) : activo = (activo is bool) ? activo : (parseInt(activo) == 1);
+
   factory PickupEventNodeDto.fromJson(Map<String, dynamic> j) => PickupEventNodeDto(
-        id: parseStr(j['id']), campaignId: parseStr(j['campaign_id']),
-        nombre: parseStr(j['nombre']), lugar: parseStr(j['lugar']),
-        direccion: parseStr(j['direccion']), fecha: parseFechaDate(j['fecha']),
-        hora: parseStr(j['hora']), latitud: parseDouble(j['latitud']),
-        longitud: parseDouble(j['longitud']), activo: parseBool(j['activo']),
+        id: parseStr(j['id']),
+        campaignId: parseStr(j['campaign_id']),
+        nombre: parseStr(j['nombre']),
+        lugar: parseStr(j['lugar']),
+        direccion: parseStr(j['direccion']),
+        fecha: parseFechaDate(j['fecha']),
+        hora: parseStr(j['hora']),
+        latitud: parseDouble(j['latitud']),
+        longitud: parseDouble(j['longitud']),
+        activo: j['activo'],
         creadoPor: parseStr(j['creado_por']),
       );
+
+  PickupEventNodeDto copyWith({
+    String? id,
+    String? campaignId,
+    String? nombre,
+    String? lugar,
+    String? direccion,
+    String? fecha,
+    String? hora,
+    double? latitud,
+    double? longitud,
+    dynamic activo,
+    String? creadoPor,
+  }) =>
+      PickupEventNodeDto(
+        id: id ?? this.id,
+        campaignId: campaignId ?? this.campaignId,
+        nombre: nombre ?? this.nombre,
+        lugar: lugar ?? this.lugar,
+        direccion: direccion ?? this.direccion,
+        fecha: fecha ?? this.fecha,
+        hora: hora ?? this.hora,
+        latitud: latitud ?? this.latitud,
+        longitud: longitud ?? this.longitud,
+        activo: activo ?? this.activo,
+        creadoPor: creadoPor ?? this.creadoPor,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'campaign_id': campaignId,
+        'nombre': nombre,
+        'lugar': lugar,
+        'direccion': direccion,
+        'fecha': fecha,
+        'hora': hora,
+        'latitud': latitud,
+        'longitud': longitud,
+        'activo': activo ? 1 : 0,
+        'creado_por': creadoPor,
+      };
 }
 
 // ---------- GALERÍA ----------
+
+typedef CampaignGalleryNodeDto = GalleryNodeDto;
 
 class GalleryNodeDto {
   final String id;
@@ -249,15 +412,33 @@ class GalleryNodeDto {
   final String descripcion;
   final String subidoPor;
   final int? fechaSubida;
+
   GalleryNodeDto({
-    required this.id, required this.campaignId, required this.fotoUrl,
-    required this.descripcion, required this.subidoPor, this.fechaSubida,
+    required this.id,
+    required this.campaignId,
+    required this.fotoUrl,
+    required this.descripcion,
+    required this.subidoPor,
+    this.fechaSubida,
   });
+
   factory GalleryNodeDto.fromJson(Map<String, dynamic> j) => GalleryNodeDto(
-        id: parseStr(j['id']), campaignId: parseStr(j['campaign_id']),
-        fotoUrl: parseStr(j['foto_url']), descripcion: parseStr(j['descripcion']),
-        subidoPor: parseStr(j['subido_por']), fechaSubida: parseMillis(j['fecha_subida']),
+        id: parseStr(j['id']),
+        campaignId: parseStr(j['campaign_id']),
+        fotoUrl: parseStr(j['foto_url']),
+        descripcion: parseStr(j['descripcion']),
+        subidoPor: parseStr(j['subido_por']),
+        fechaSubida: parseMillis(j['fecha_subida']),
       );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'campaign_id': campaignId,
+        'foto_url': fotoUrl,
+        'descripcion': descripcion,
+        'subido_por': subidoPor,
+        'fecha_subida': fechaSubida,
+      };
 }
 
 // ---------- USUARIOS ----------
@@ -320,15 +501,45 @@ class NotificationNodeDto {
   final String tipo;
   final bool leida;
   final int? fechaCreacion;
+
+  bool get leido => leida;
+  String get uidDestinatario => userId;
+
   NotificationNodeDto({
-    required this.id, required this.userId, required this.titulo,
-    required this.mensaje, this.donationId, required this.tipo,
-    required this.leida, this.fechaCreacion,
-  });
+    required this.id,
+    String? userId,
+    String? uidDestinatario,
+    required this.titulo,
+    required this.mensaje,
+    this.donationId,
+    required this.tipo,
+    dynamic leida,
+    dynamic leido,
+    this.fechaCreacion,
+  })  : userId = userId ?? uidDestinatario ?? '',
+        leida = (leida != null)
+            ? ((leida is bool) ? leida : (parseInt(leida) == 1))
+            : ((leido != null) ? ((leido is bool) ? leido : (parseInt(leido) == 1)) : false);
+
   factory NotificationNodeDto.fromJson(Map<String, dynamic> j) => NotificationNodeDto(
-        id: parseStr(j['id']), userId: parseStr(j['user_id']),
-        titulo: parseStr(j['titulo']), mensaje: parseStr(j['mensaje']),
-        donationId: j['donation_id']?.toString(), tipo: parseStr(j['tipo']),
-        leida: parseBool(j['leida']), fechaCreacion: parseMillis(j['fecha_creacion']),
+        id: parseStr(j['id']),
+        userId: parseStr(j['user_id'] ?? j['uidDestinatario']),
+        titulo: parseStr(j['titulo']),
+        mensaje: parseStr(j['mensaje']),
+        donationId: j['donation_id']?.toString(),
+        tipo: parseStr(j['tipo']),
+        leida: j['leida'] ?? j['leido'],
+        fechaCreacion: parseMillis(j['fecha_creacion']),
       );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'user_id': userId,
+        'titulo': titulo,
+        'mensaje': mensaje,
+        'donation_id': donationId,
+        'tipo': tipo,
+        'leida': leida ? 1 : 0,
+        'fecha_creacion': fechaCreacion,
+      };
 }

@@ -52,6 +52,11 @@ const NotificationModel = {
             [user_id]
         );
         return rows[0].count;
+    },
+
+    delete: async (id) => {
+        const [result] = await db.execute('DELETE FROM notifications WHERE id = ?', [id]);
+        return result.affectedRows;
     }
 };
 
