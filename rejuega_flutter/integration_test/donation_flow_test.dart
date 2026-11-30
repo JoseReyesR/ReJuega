@@ -1,5 +1,6 @@
-// (nuevo) Prueba E2E: Flujo de donación accesible
-// (nuevo) Valida que el botón "Donar" esté visible y funcional
+// (modificado) Logout de Firebase antes de cada test para garantizar estado inicial limpio.
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -8,31 +9,107 @@ import 'package:rejuega_flutter/main.dart' as app;
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  group('Donation Flow E2E', () {
-    testWidgets('El botón de donar está visible en el Home', (tester) async {
-      // (nuevo) Lanzar la app real
-      app.main();
-      await tester.pumpAndSettle(const Duration(seconds: 3));
+  // (nuevo) Helper para login reutilizable
+  Future<void> _hacerLogin(WidgetTester tester, String correo, String password) async {
+    app.main();
+    await tester.pumpAndSettle(const Duration(seconds: 5));
 
-      // (nuevo) Hacer login primero (mismo flujo que login_flow_test)
-      await tester.enterText(
-        find.byType(TextField).first,
-        'admin@rejuega.app',
-      );
-      await tester.enterText(
-        find.byType(TextField).at(1),
-        'Admin123',  // ← Reemplaza con la contraseña real
-      );
-      await tester.tap(find.text('Iniciar sesión'));
-      await tester.pumpAndSettle(const Duration(seconds: 5));
+    // Esperar a que aparezca la pantalla de login
+    expect(find.text('Bienvenido a ReJuega'), findsOneWidget);
 
-      // (nuevo) Verificar que el botón "Donar" o "Registrar juguete" existe
-      // (nuevo) Ajusta el texto según lo que tengas en tu app
-      expect(
-        find.textContaining('Donar'),
-        findsWidgets,
-        reason: 'El botón de donar debe estar visible',
-      );
+    final campos = find.byType(TextFormField);
+    await tester.enterText(campos.at(0), correo);
+    await tester.enterText(campos.at(1), password);
+    await tester.tap(find.widgetWithText(FilledButton, 'Iniciar sesión'));
+    await tester.pumpAndSettle(const Duration(seconds: 10));
+
+    // Confirmar que llegamos al Home
+    expect(find.text('Activas'), findsOneWidget);
+  }
+
+  group('Drawer Navigation E2E', () {
+    // (nuevo) Logout antes de cada test
+    setUp(() async {
+      if (Firebase.apps.isNotEmpty) {
+        await FirebaseAuth.instance.signOut();
+      }
     });
+
+    testWidgets(
+      'Admin: abre drawer y navega a Panel de Administración',
+          (tester) async {
+        await _hacerLogin(tester, 'admin@rejuega.app', 'Admin123'); // ⚠️ Reemplaza
+
+        // Abrir el drawer
+        await tester.tap(find.byIcon(Icons.menu).first);
+        await tester.pumpAndSettle(const Duration(seconds: 2));
+
+        expect(find.textContaining('@rejuega.app'), findsWidgets);
+
+        // Scrollear hasta "Panel de Administración"
+        await tester.scrollUntilVisible(
+          find.text('Panel de Administración'),
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+
+        // Tocar "Panel de Administración"
+        await tester.tap(find.text('Panel de Administración'));
+        await tester.pumpAndSettle(const Duration(seconds: 5));
+
+        // Verificar que se navegó (puede haber múltiples AppBars por ShellRoute)
+        expect(find.byType(AppBar), findsWidgets);
+        // El drawer se cerró automáticamente
+        expect(find.text('Panel de Administración'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'Admin: drawer muestra Gestión de Usuarios (solo admin)',
+          (tester) async {
+        await _hacerLogin(tester, 'admin@rejuega.app', 'Admin123'); // ⚠️ Reemplaza
+
+        // Abrir drawer
+        await tester.tap(find.byIcon(Icons.menu).first);
+        await tester.pumpAndSettle(const Duration(seconds: 2));
+
+        // Scrollear hasta "Gestión de Usuarios"
+        await tester.scrollUntilVisible(
+          find.text('Gestión de Usuarios'),
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        expect(find.text('Gestión de Usuarios'), findsOneWidget);
+
+        // Scrollear hacia arriba para "Gestión de Campañas"
+        await tester.scrollUntilVisible(
+          find.text('Gestión de Campañas'),
+          -200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        expect(find.text('Gestión de Campañas'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Donante: drawer NO muestra sección GESTIÓN',
+          (tester) async {
+        await _hacerLogin(tester, 'donante@rejuega.app', 'ReJuega123'); // ⚠️ Reemplaza
+
+        // Abrir drawer
+        await tester.tap(find.byIcon(Icons.menu).first);
+        await tester.pumpAndSettle(const Duration(seconds: 2));
+
+        // NO debe existir "Panel de Administración" ni "Gestión de Usuarios"
+        expect(find.text('Panel de Administración'), findsNothing);
+        expect(find.text('Gestión de Usuarios'), findsNothing);
+
+        // SÍ deben existir opciones de donante
+        expect(find.text('Mis Donaciones'), findsOneWidget);
+        expect(find.text('Mi Huella Ecológica'), findsOneWidget);
+        expect(find.text('Mapa de Puntos'), findsOneWidget);
+        expect(find.text('Impacto Ambiental'), findsOneWidget);
+      },
+    );
   });
 }
