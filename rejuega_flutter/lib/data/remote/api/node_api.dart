@@ -128,6 +128,22 @@ class NodeApi {
     return ApiListResponse.fromJson(Map<String, dynamic>.from(r.data), GalleryNodeDto.fromJson).data;
   }
 
+  // ---------- USUARIOS ----------
+  Future<List<UserNodeDto>> getUsers({String? rol}) async {
+    final r = await HttpClient.instance.get(
+      '/api/users',
+      queryParameters: rol == null ? null : {'rol': rol},
+    );
+    _check(r.statusCode);
+    return ApiListResponse.fromJson(Map<String, dynamic>.from(r.data), UserNodeDto.fromJson).data;
+  }
+
+  Future<UserNodeDto> getUser(String uid) async {
+    final r = await HttpClient.instance.get('/api/users/$uid');
+    _check(r.statusCode);
+    return UserNodeDto.fromJson(Map<String, dynamic>.from(r.data['data']));
+  }
+
   // ---------- NOTIFICACIONES ----------
   Future<List<NotificationNodeDto>> getNotifications(String uid) async {
     final r = await HttpClient.instance.get('/api/notifications/user/$uid');

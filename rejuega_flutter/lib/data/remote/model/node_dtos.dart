@@ -260,6 +260,55 @@ class GalleryNodeDto {
       );
 }
 
+// ---------- USUARIOS ----------
+
+class UserNodeDto {
+  final String uid;
+  final String nombre;
+  final String correo;
+  final String rol;
+  final String ciudad;
+  final String telefono;
+  final String direccion;
+  final String genero;
+  final int? fechaRegistro;
+
+  UserNodeDto({
+    required this.uid,
+    required this.nombre,
+    required this.correo,
+    required this.rol,
+    required this.ciudad,
+    required this.telefono,
+    required this.direccion,
+    required this.genero,
+    this.fechaRegistro,
+  });
+
+  factory UserNodeDto.fromJson(Map<String, dynamic> j) => UserNodeDto(
+        uid: parseStr(j['firebase_uid'] ?? j['uid']),
+        nombre: parseStr(j['nombre']),
+        correo: parseStr(j['correo']),
+        rol: parseStr(j['rol']),
+        ciudad: parseStr(j['ciudad']),
+        telefono: parseStr(j['telefono']),
+        direccion: parseStr(j['direccion']),
+        genero: parseStr(j['genero']),
+        fechaRegistro: parseMillis(j['fecha_registro']),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'firebase_uid': uid,
+        'nombre': nombre,
+        'correo': correo,
+        'rol': rol,
+        'ciudad': ciudad,
+        'telefono': telefono,
+        'direccion': direccion,
+        'genero': genero,
+      };
+}
+
 // ---------- NOTIFICACIONES ----------
 
 class NotificationNodeDto {
