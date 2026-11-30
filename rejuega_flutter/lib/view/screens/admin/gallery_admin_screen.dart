@@ -1,5 +1,4 @@
 // (nuevo) Galería de evidencias con subida a Cloudinary.
-import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -124,7 +123,7 @@ class _GaleriaContent extends ConsumerWidget {
     );
 
     try {
-      final url = await CloudinaryService.subirImagen(File(x.path));
+      final url = await CloudinaryService.subirImagen(x);
       final uid = ref.read(currentUserProvider).value?.uid ?? '';
       final ev = EvidenciaModel(
         id: const Uuid().v4(),

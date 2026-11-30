@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -30,6 +30,7 @@ class _RegisterToyScreenState extends ConsumerState<RegisterToyScreen> {
   String _condicion = 'Buen Estado';
   String? _materialTipo;
   XFile? _imagen;
+  Uint8List? _imagenBytes;
   bool _isLoading = false;
 
   Future<void> _pickImage(ImageSource source) async {
@@ -39,7 +40,13 @@ class _RegisterToyScreenState extends ConsumerState<RegisterToyScreen> {
       maxWidth: 1024,
       imageQuality: 80,
     );
-    if (x != null) setState(() => _imagen = x);
+    if (x != null) {
+      final bytes = await x.readAsBytes();
+      setState(() {
+        _imagen = x;
+        _imagenBytes = bytes;
+      });
+    }
   }
 
   Future<void> _guardar() async {
@@ -67,7 +74,7 @@ class _RegisterToyScreenState extends ConsumerState<RegisterToyScreen> {
         orElse: () => throw Exception('Material no encontrado'),
       );
 
-      final url = await CloudinaryService.subirImagen(File(_imagen!.path));
+      final url = await CloudinaryService.subirImagen(_imagen!);
 
       final now = DateTime.now().millisecondsSinceEpoch;
       final donacion = DonationModel(
@@ -132,7 +139,7 @@ class _RegisterToyScreenState extends ConsumerState<RegisterToyScreen> {
                   color: Theme.of(context).colorScheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: _imagen == null
+                child: _imagenBytes == null
                     ? const Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -143,7 +150,7 @@ class _RegisterToyScreenState extends ConsumerState<RegisterToyScreen> {
                       )
                     : ClipRRect(
                         borderRadius: BorderRadius.circular(16),
-                        child: Image.file(File(_imagen!.path), fit: BoxFit.cover),
+                        child: Image.memory(_imagenBytes!, fit: BoxFit.cover),
                       ),
               ),
             ),

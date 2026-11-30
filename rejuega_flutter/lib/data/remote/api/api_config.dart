@@ -1,9 +1,13 @@
+import 'package:flutter/foundation.dart';
+
 // (modificado) Timeouts más largos para redes móviles con latencia.
 class ApiConfig {
   ApiConfig._();
 
-  // (modificado) URL base del servidor Node.
-  static const String nodeBaseUrl = 'http://192.168.100.106:3000/';
+  // (modificado) URL base del servidor Node. // ✅ CORRECTO (dinámico)
+  static String get nodeBaseUrl => kIsWeb
+      ? 'http://localhost:3000/'
+      : 'http://192.168.100.106:3000/';
 
   // (modificado) Timeouts aumentados para evitar timeouts en redes lentas.
   static const int connectTimeoutSeconds = 15;    // antes: 3

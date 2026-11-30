@@ -1,4 +1,5 @@
 // (modificado) Servicio de notificaciones push FCM con logging detallado y guardado de fcm_token.
+import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -14,6 +15,11 @@ class FcmService {
   final FirebaseMessaging _messaging = FirebaseMessaging.instance;
 
   Future<void> inicializar(String uid) async {
+    if (kIsWeb) {
+      AppLogger.i('>>> FCM: Web no soporta FCM nativo en este entorno, omitiendo inicialización');
+      return;
+    }
+
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
     await _messaging.setForegroundNotificationPresentationOptions(
