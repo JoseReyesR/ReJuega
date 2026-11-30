@@ -1,7 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../view/theme/app_colors.dart';
 import '../../../model/user_model.dart';
 import '../../../viewmodel/auth_providers.dart';
 

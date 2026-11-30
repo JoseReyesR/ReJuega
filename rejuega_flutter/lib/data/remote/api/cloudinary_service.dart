@@ -1,7 +1,7 @@
 // (nuevo) Subida de imágenes a Cloudinary (equivalente a ImageUtils + Retrofit de Kotlin).
 import 'dart:io';
 import 'package:dio/dio.dart';
-import '../../../core/constants/api_config.dart';
+import '../../../data/remote/api/api_config.dart';
 
 class CloudinaryService {
   static Future<String> subirImagen(File file) async {

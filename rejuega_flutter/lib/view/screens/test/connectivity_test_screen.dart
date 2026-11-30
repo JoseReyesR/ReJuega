@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import '../../../core/constants/api_config.dart';
+import '../../../data/remote/api/api_config.dart';
 import '../../../data/remote/api/http_client.dart';
 
 class ConnectivityTestScreen extends StatefulWidget {

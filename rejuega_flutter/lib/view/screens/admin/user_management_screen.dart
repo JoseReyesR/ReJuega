@@ -1,7 +1,7 @@
 // (nuevo) Lista de usuarios con selector de rol (solo Admin).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../view/theme/app_colors.dart';
 import '../../../viewmodel/auth_providers.dart';
 import '../../../viewmodel/data_providers.dart';
 

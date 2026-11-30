@@ -1,7 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../view/theme/app_colors.dart';
 import '../../../model/user_model.dart';
 import '../../../util/report_pdf_service.dart';
 import '../../../util/report_service.dart';

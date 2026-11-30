@@ -1,7 +1,7 @@
 // (nuevo) Cliente HTTP configurado con dio.
 // (nuevo) Se expone como un Provider singleton en Riverpod.
 import 'package:dio/dio.dart';
-import '../../../core/constants/api_config.dart';
+import '../../../data/remote/api/api_config.dart';
 
 class HttpClient {
   static final Dio _dio = Dio(
