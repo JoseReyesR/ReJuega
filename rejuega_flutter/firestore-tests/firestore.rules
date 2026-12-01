@@ -1,0 +1,79 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function estaAutenticado() { return request.auth != null; }
+
+    function existeUsuario(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid));
+    }
+
+    function rolUsuario(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data.rol;
+    }
+
+    function esAdministrador() {
+      return estaAutenticado() && existeUsuario(request.auth.uid)
+        && rolUsuario(request.auth.uid) == "Administrador";
+    }
+
+    function esGestor() {
+      return estaAutenticado() && existeUsuario(request.auth.uid)
+        && rolUsuario(request.auth.uid) == "Gestor";
+    }
+
+    function esGestorOAdmin() { return esAdministrador() || esGestor(); }
+
+    function esPropietario(uid) {
+      return estaAutenticado() && request.auth.uid == uid;
+    }
+
+    match /users/{userId} {
+      allow read: if esPropietario(userId) || esAdministrador();
+      allow create: if esPropietario(userId) && request.resource.data.rol == "Donante";
+      allow update: if esPropietario(userId) || esAdministrador();
+      allow delete: if false;
+    }
+
+    match /donations/{docId} {
+      allow read: if estaAutenticado();
+      allow create: if estaAutenticado() && request.resource.data.uid == request.auth.uid;
+      allow update: if esAdministrador()
+        || (esPropietario(resource.data.uid)
+            && resource.data.estadoTrazabilidad == "Pendiente");
+      allow delete: if esPropietario(resource.data.uid)
+        && resource.data.estadoTrazabilidad == "Pendiente";
+    }
+
+    match /campaigns/{docId} {
+      allow read: if estaAutenticado();
+      allow create, update, delete: if esGestorOAdmin();
+    }
+
+    match /deliveryPoints/{docId} {
+      allow read: if estaAutenticado();
+      allow create, update, delete: if esGestorOAdmin();
+    }
+
+    match /pickupEvents/{docId} {
+      allow read: if estaAutenticado();
+      allow create, update, delete: if esGestorOAdmin();
+    }
+
+    match /campaignGallery/{docId} {
+      allow read: if estaAutenticado();
+      allow create, update, delete: if esGestorOAdmin();
+    }
+
+    match /notifications/{docId} {
+      allow read: if esPropietario(resource.data.uidDestinatario) || esAdministrador();
+      allow create: if esGestorOAdmin();
+      allow update: if esPropietario(resource.data.uidDestinatario) || esGestorOAdmin();
+      allow delete: if esGestorOAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
