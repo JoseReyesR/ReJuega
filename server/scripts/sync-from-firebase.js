@@ -1,23 +1,48 @@
-// (nuevo) Reconcilia: integra a MySQL lo que quedó solo en Firestore (escrito durante una caída).
+// (modificado) Script de reconciliación Firestore → MySQL
+// (modificado) Usa API MODULAR de firebase-admin (v12+)
+// (modificado) Carga credencial desde ENV (Base64) o archivo local
 const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 
-const { initializeApp, cert } = require('firebase-admin/app');
+const { initializeApp, cert, getApps } = require('firebase-admin/app');
 const { getFirestore } = require('firebase-admin/firestore');
 const mysql = require('mysql2/promise');
-const serviceAccount = require('../firebase-service-account.json');
 
-initializeApp({ credential: cert(serviceAccount) });
+// (modificado) Carga defensiva de la credencial de servicio Firebase
+let serviceAccount = null;
+if (process.env.FIREBASE_SERVICE_ACCOUNT_B64) {
+    try {
+        serviceAccount = JSON.parse(
+            Buffer.from(process.env.FIREBASE_SERVICE_ACCOUNT_B64, 'base64').toString('utf8')
+        );
+        console.log('✅ [sync] Credencial Firebase cargada desde ENV (Base64)');
+    } catch (e) {
+        console.error('❌ [sync] Error al decodificar FIREBASE_SERVICE_ACCOUNT_B64:', e.message);
+        process.exit(1);
+    }
+} else {
+    try {
+        serviceAccount = require('../firebase-service-account.json');
+        console.log('✅ [sync] Credencial Firebase cargada desde archivo local');
+    } catch (e) {
+        console.error('❌ [sync] Sin credencial Firebase. Configura FIREBASE_SERVICE_ACCOUNT_B64 o coloca el archivo local.');
+        process.exit(1);
+    }
+}
+
+// (modificado) Solo inicializar si no hay app previa
+if (getApps().length === 0) {
+    initializeApp({ credential: cert(serviceAccount) });
+}
 const fs = getFirestore();
 
-
+// --- helpers de fecha ---
 const aFecha = (ms) => ms ? new Date(Number(ms)).toISOString().slice(0, 10) : null;
 const aDateTime = (ms) => ms ? new Date(Number(ms)).toISOString().slice(0, 19).replace('T', ' ') : null;
 
-// (modificado) Nombre exportable para reusar desde server.js.
+// (modificado) Función exportable para reusar desde server.js
 async function reconcileFromFirebase() {
     const conn = await mysql.createConnection({
-
         host: process.env.DB_HOST,
         port: process.env.DB_PORT || 3306,
         user: process.env.DB_USER,
@@ -25,7 +50,7 @@ async function reconcileFromFirebase() {
         database: process.env.DB_NAME
     });
 
-    // (nuevo) Asegura que un usuario exista para no violar FK.
+    // Asegura que un usuario exista para no violar FK
     async function ensureUser(uid) {
         if (!uid) return;
         await conn.execute(
@@ -33,7 +58,8 @@ async function reconcileFromFirebase() {
             [uid, 'Sincronizado', uid + '@sync.local', 'Donante']
         );
     }
-    // (nuevo) Asegura que una campaña exista para no violar FK.
+
+    // Asegura que una campaña exista para no violar FK
     async function ensureCampaign(id, titulo) {
         if (!id) return;
         await conn.execute(
@@ -44,7 +70,7 @@ async function reconcileFromFirebase() {
 
     let n = 0;
 
-    // Campañas.
+    // Campañas
     const snapC = await fs.collection('campaigns').get();
     for (const doc of snapC.docs) {
         const c = doc.data();
@@ -57,12 +83,10 @@ async function reconcileFromFirebase() {
         n += r.affectedRows;
     }
 
-    // Donaciones + historial.
+    // Donaciones + historial
     const snapD = await fs.collection('donations').get();
     for (const doc of snapD.docs) {
         const d = doc.data();
-
-        // (nuevo) Prioriza campaignFirestoreId; si no existe, usa campaignId (compatibilidad).
         const campaignRef = d.campaignFirestoreId || d.campaignId?.toString() || null;
 
         await ensureUser(d.uid);
@@ -87,7 +111,7 @@ async function reconcileFromFirebase() {
         n += r.affectedRows;
     }
 
-    // Puntos de entrega.
+    // Puntos de entrega
     const snapP = await fs.collection('deliveryPoints').get();
     for (const doc of snapP.docs) {
         const p = doc.data();
@@ -101,7 +125,7 @@ async function reconcileFromFirebase() {
         n += r.affectedRows;
     }
 
-    // Eventos de recojo.
+    // Eventos de recojo
     const snapE = await fs.collection('pickupEvents').get();
     for (const doc of snapE.docs) {
         const e = doc.data();
@@ -116,7 +140,7 @@ async function reconcileFromFirebase() {
         n += r.affectedRows;
     }
 
-    // Galería.
+    // Galería
     const snapG = await fs.collection('campaignGallery').get();
     for (const doc of snapG.docs) {
         const g = doc.data();
@@ -129,7 +153,7 @@ async function reconcileFromFirebase() {
         n += r.affectedRows;
     }
 
-    // Notificaciones.
+    // Notificaciones
     const snapN = await fs.collection('notifications').get();
     for (const doc of snapN.docs) {
         const x = doc.data();
@@ -146,8 +170,7 @@ async function reconcileFromFirebase() {
     return n;
 }
 
-// (modificado) Si se ejecuta directo (npm run sync:from-firebase) → corre y sale.
-// Si se importa desde server.js → solo exporta la función.
+// (modificado) Si se ejecuta directo → corre y sale. Si se importa → solo exporta.
 if (require.main === module) {
     reconcileFromFirebase()
         .then(() => process.exit(0))

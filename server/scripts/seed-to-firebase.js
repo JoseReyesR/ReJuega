@@ -1,15 +1,42 @@
-// (nuevo) Lee MySQL y escribe en Firestore como backup inicial.
-require('dotenv').config();
-const admin = require('firebase-admin');
-const mysql = require('mysql2/promise');
-const serviceAccount = require('../firebase-service-account.json');
+// (modificado) Lee MySQL y escribe en Firestore como backup inicial
+// (modificado) Usa API MODULAR de firebase-admin (v12+)
+const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 
-admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
-const fs = admin.firestore();
+const { initializeApp, cert, getApps } = require('firebase-admin/app');
+const { getFirestore } = require('firebase-admin/firestore');
+const mysql = require('mysql2/promise');
+
+// (modificado) Carga defensiva de la credencial
+let serviceAccount = null;
+if (process.env.FIREBASE_SERVICE_ACCOUNT_B64) {
+    try {
+        serviceAccount = JSON.parse(
+            Buffer.from(process.env.FIREBASE_SERVICE_ACCOUNT_B64, 'base64').toString('utf8')
+        );
+        console.log('✅ [seed] Credencial Firebase cargada desde ENV (Base64)');
+    } catch (e) {
+        console.error('❌ [seed] Error al decodificar FIREBASE_SERVICE_ACCOUNT_B64:', e.message);
+        process.exit(1);
+    }
+} else {
+    try {
+        serviceAccount = require('../firebase-service-account.json');
+        console.log('✅ [seed] Credencial Firebase cargada desde archivo local');
+    } catch (e) {
+        console.error('❌ [seed] Sin credencial Firebase. Configura FIREBASE_SERVICE_ACCOUNT_B64 o coloca el archivo local.');
+        process.exit(1);
+    }
+}
+
+// (modificado) Solo inicializar si no hay app previa
+if (getApps().length === 0) {
+    initializeApp({ credential: cert(serviceAccount) });
+}
+const fs = getFirestore();
 fs.settings({ ignoreUndefinedProperties: true });
 
-// true = NO subir users (se gestionan por Auth + sync de login).
-const SKIP_USERS = true; // (modificado) ahora los UIDs son reales: sí subir users
+const SKIP_USERS = false; // ahora los UIDs son reales: sí subir users
 
 const aMillis = (s) => s ? new Date(String(s).replace(' ', 'T')).getTime() : Date.now();
 
@@ -20,7 +47,7 @@ async function main() {
         dateStrings: true
     });
 
-    // Campañas (mapa id -> titulo para referencias).
+    // Campañas (mapa id -> titulo)
     const [campaigns] = await conn.execute('SELECT * FROM campaigns');
     const titulos = {};
     for (const c of campaigns) titulos[c.id] = c.titulo;
@@ -48,7 +75,7 @@ async function main() {
     }
     console.log('campaigns:', campaigns.length);
 
-    // Donaciones + historial.
+    // Donaciones + historial
     const [donations] = await conn.execute('SELECT * FROM donations');
     const [history] = await conn.execute('SELECT * FROM donation_history ORDER BY fecha_cambio ASC');
     const hist = {};
