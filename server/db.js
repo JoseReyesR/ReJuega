@@ -3,7 +3,6 @@ require('dotenv').config();
 const mysql = require('mysql2/promise');
 const { initializeApp, cert, getApps } = require('firebase-admin/app');
 const { getFirestore } = require('firebase-admin/firestore');
-const serviceAccount = require('./firebase-service-account.json');
 
 // (modificado) Soporte SSL opcional para BD gestionada (TiDB) vía DB_SSL=true
 const pool = mysql.createPool({
@@ -31,12 +30,30 @@ pool.getConnection()
         console.error('❌ Error conectando a MySQL:', err.message);
     });
 
-// (nuevo) Firebase Admin para escribir en Firestore desde el servidor.
-if (!getApps().length) {
+// (modificado) Service account vía env (Render) o archivo local (desarrollo)
+let serviceAccount = null;
+if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+    try {
+        serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
+    } catch (e) {
+        console.error('❌ Error al parsear FIREBASE_SERVICE_ACCOUNT_JSON:', e.message);
+    }
+} else {
+    try {
+        serviceAccount = require('./firebase-service-account.json');
+    } catch (e) {
+        console.warn('⚠️ Sin service account de Firebase: Firestore/sync desactivados');
+    }
+}
+
+let firestore = null;
+if (serviceAccount && !getApps().length) {
     initializeApp({
         credential: cert(serviceAccount)
     });
+    firestore = getFirestore();
+} else if (getApps().length) {
+    firestore = getFirestore();
 }
-const firestore = getFirestore();
 
 module.exports = { pool, execute: pool.execute.bind(pool), firestore };

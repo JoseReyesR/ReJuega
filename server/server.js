@@ -3,6 +3,8 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 
+const { pool } = require('./db');
+
 // (nuevo) Auto-reconciliación Firestore → MySQL al arrancar.
 const { reconcileFromFirebase } = require('./scripts/sync-from-firebase');
 
@@ -28,6 +30,16 @@ app.use(cors({
 }));
 app.use(express.json());
 
+// (nuevo) Health check para UptimeRobot y verificación rápida
+app.get('/api/health', async (req, res) => {
+  try {
+    await pool.query('SELECT 1');
+    res.json({ ok: true, db: true, uptime: Math.round(process.uptime()) });
+  } catch (e) {
+    res.status(500).json({ ok: false, db: false, error: e.message });
+  }
+});
+
 // Ruta raíz
 app.get('/', (req, res) => {
     res.status(200).json({
@@ -36,6 +48,7 @@ app.get('/', (req, res) => {
         status: 'OK',
         timestamp: new Date().toISOString(),
         endpoints: {
+            salud: '/api/health',
             materiales: '/api/materiales',
             campañas: '/api/campaigns',
             donaciones: '/api/donations',
@@ -79,15 +92,14 @@ app.use((err, req, res, next) => {
 });
 
 // (modificado) Escuchar en 0.0.0.0 permite conexiones desde el celular físico.
-// abrir puerto de mysql , ejecutar en powershell el siguiente comando:
-// New-NetFirewallRule -DisplayName "Node.js ReJuega API" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow
 app.listen(PORT, '0.0.0.0', () => {
-    console.log(`🚀 Servidor corriendo en:`);
+    console.log(`🚀 Servidor corriendo en puerto ${PORT}`);
     console.log(`   - Local:                http://localhost:${PORT}`);
     console.log(`   - Red (ip PC):          http://192.168.100.106:${PORT}`);
     console.log(`   - Celular (IP Celular): http://TU_IP_LOCAL:${PORT}`);
     console.log(`📡 Modo: ${process.env.NODE_ENV || 'development'}`);
     console.log(`📋 Endpoints disponibles:`);
+    console.log(`   - GET /api/health`);
     console.log(`   - GET/POST /api/materiales`);
     console.log(`   - GET/POST /api/campaigns`);
     console.log(`   - GET/POST /api/donations`);
