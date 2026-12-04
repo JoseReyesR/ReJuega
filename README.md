@@ -1,14 +1,15 @@
-# 🧸 ReJuega — Guía de Instalación, Configuración y Pruebas para el Equipo
+# 🧸 ReJuega — Guía de Instalación, Configuración, Pruebas y Despliegue
 
 Aplicación Android para la gestión trazable de donaciones de juguetes infantiles, con:
 
 - **App Android nativa (Kotlin + Jetpack Compose)** — versión estable en producción.
-- **App Android migrada (Flutter + Riverpod)** — versión paralela en fase de pruebas finales.
+- **App Android migrada (Flutter + Riverpod)** — versión principal del proyecto, **desarrollo congelado en `v1.0-dev`** con pruebas T1–T6 en verde.
 - **Backend compartido (Node.js + Express + MySQL)** con respaldo Firebase Firestore y sincronización automática Firestore → MySQL al arrancar el servidor.
+- **Compatibilidad Flutter Web** (misma base de código, FCM omitido en navegador).
 
-📌 **Lee este documento completo antes de ejecutar el proyecto.** La mayoría de errores comunes están en la sección [Solución de problemas](#15--solución-de-problemas).
+📌 **Lee este documento completo antes de ejecutar el proyecto.** La mayoría de errores comunes están en la sección [Solución de problemas](#17--solución-de-problemas).
 
-📅 Última actualización: noviembre 2026 — proyecto con versión Kotlin estable y versión Flutter en Fase 7 (pruebas finales).
+📅 Última actualización: diciembre 2026 — desarrollo Flutter congelado (tag `v1.0-dev`, pruebas T1–T6 cerradas); fase de release y despliegue en curso sobre la rama `release/v1.0`.
 
 ---
 
@@ -28,27 +29,29 @@ Aplicación Android para la gestión trazable de donaciones de juguetes infantil
 12. [Sistema de roles](#12-sistema-de-roles)
 13. [Scripts de sincronización y respaldo](#13-scripts-de-sincronización-y-respaldo)
 14. [🧪 Plan de pruebas (versión Flutter)](#14--plan-de-pruebas-versión-flutter)
-15. [🐞 Solución de problemas](#15--solución-de-problemas)
-16. [Buenas prácticas Git](#16-buenas-prácticas-git)
-17. [Comandos útiles](#17-comandos-útiles)
-18. [Datos semilla incluidos](#18-datos-semilla-incluidos)
-19. [Responsables y contacto](#-responsables-y-contacto)
+15. [✅ Resultados de pruebas y cierre v1.0-dev](#15--resultados-de-pruebas-y-cierre-v10-dev)
+16. [🚀 Release y despliegue (plan F0–F6)](#16--release-y-despliegue-plan-f0f6)
+17. [🐞 Solución de problemas](#17--solución-de-problemas)
+18. [Buenas prácticas Git](#18-buenas-prácticas-git)
+19. [Comandos útiles](#19-comandos-útiles)
+20. [Datos semilla incluidos](#20-datos-semilla-incluidos)
+21. [Responsables y contacto](#21--responsables-y-contacto)
 
 ---
 
 ## 1. Requisitos previos
 
-| Herramienta | Versión probada | Comando de verificación |
-|---|---|---|
-| Android Studio | 2024.x o superior | — |
-| JDK | 17 o 21 (incluido en Android Studio) | Ver sección 7.2 |
-| Flutter SDK | 3.x (canal stable) | `flutter --version` |
-| Dart SDK | 3.x (viene con Flutter) | `dart --version` |
-| Node.js | v18+ (probado en v24.16.0) | `node --version` |
-| npm | 9+ (probado en 11.13.0) | `npm --version` |
-| MySQL | 8.0.x (probado en 8.0.46) | `mysql --version` |
-| MySQL Workbench | 8.x (opcional pero recomendado) | — |
-| Git | Cualquier versión reciente | `git --version` |
+| Herramienta     | Versión probada                      | Comando de verificación |
+| --------------- | ------------------------------------ | ----------------------- |
+| Android Studio  | 2024.x o superior                    | —                       |
+| JDK             | 17 o 21 (incluido en Android Studio) | Ver sección 7.2         |
+| Flutter SDK     | 3.x (canal stable)                   | `flutter --version`     |
+| Dart SDK        | 3.x (viene con Flutter)              | `dart --version`        |
+| Node.js         | v18+ (probado en v24.16.0)           | `node --version`        |
+| npm             | 9+ (probado en 11.13.0)              | `npm --version`         |
+| MySQL           | 8.0.x (probado en 8.0.46)            | `mysql --version`       |
+| MySQL Workbench | 8.x (opcional pero recomendado)      | —                       |
+| Git             | Cualquier versión reciente           | `git --version`         |
 
 ⚠️ No necesitas instalar Express ni firebase-admin globalmente. Se instalan por proyecto con `npm install`.
 
@@ -66,14 +69,20 @@ Verifica que tengas estas carpetas principales:
 ```text
 ReJuega/
 ├── app/                 → App Android (Kotlin + Jetpack Compose) — versión estable
-├── rejuega_flutter/     → App Android (Flutter + Riverpod) — versión en pruebas
+├── rejuega_flutter/     → App Android (Flutter + Riverpod) — versión principal
 ├── server/              → Servidor Node.js + Express + scripts SQL y de sync
+├── firestore-tests/     → Pruebas de reglas Firestore con emulador local (T6)
+├── docs/pruebas/        → Evidencias y logs de pruebas
 └── README.md            → Este documento
 ```
 
-🌿 **Ramas:**
-- `main` / `develop_server` → desarrollo estable de Kotlin y backend.
-- `flutter-migration` → desarrollo de la versión Flutter. Úsala solo si trabajas en Flutter.
+🌿 **Ramas y tags:**
+
+| Ref                       | Propósito                                                             |
+| ------------------------- | --------------------------------------------------------------------- |
+| `main` / `develop_server` | Desarrollo estable de Kotlin y backend                                |
+| `flutter-migration`       | Desarrollo de la versión Flutter — **congelada en tag `v1.0-dev`**    |
+| `release/v1.0`            | Ícono, despliegue en la nube, APK release — terminará en tag `v1.0.0` |
 
 ---
 
@@ -81,12 +90,12 @@ ReJuega/
 
 El `.gitignore` protege secretos, por lo que algunos archivos necesarios NO están en el repo. Pídeselos al líder del equipo en un .zip por canal privado (nunca por Git):
 
-| Archivo | ¿Obligatorio? | Para qué sirve |
-|---|---|---|
-| `server/firebase-service-account.json` | ✅ Sí, crítico | Permite al servidor escribir en Firestore (scripts de sync y cambio de roles) |
-| `server/.env` | 🔶 Recomendado | Tus variables locales (contraseña de MySQL). También puedes crearlo desde `.env.example` |
-| `app/google-services.json` | ⚠️ Solo si tu clon no lo tiene | Configuración de Firebase de la app Android (Kotlin) |
-| `rejuega_flutter/android/app/google-services.json` | ⚠️ Solo si tu clon no lo tiene | Configuración de Firebase de la app Flutter |
+| Archivo                                            | ¿Obligatorio?                  | Para qué sirve                                                                           |
+| -------------------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------- |
+| `server/firebase-service-account.json`             | ✅ Sí, crítico                 | Permite al servidor escribir en Firestore (scripts de sync y cambio de roles)            |
+| `server/.env`                                      | 🔶 Recomendado                 | Tus variables locales (contraseña de MySQL). También puedes crearlo desde `.env.example` |
+| `app/google-services.json`                         | ⚠️ Solo si tu clon no lo tiene | Configuración de Firebase de la app Android (Kotlin)                                     |
+| `rejuega_flutter/android/app/google-services.json` | ⚠️ Solo si tu clon no lo tiene | Configuración de Firebase de la app Flutter                                              |
 
 Verifica si te falta algo:
 
@@ -112,6 +121,7 @@ Windows: abre `services.msc` y verifica que el servicio `MySQL80` esté **En eje
 El script crea la base `rejuega_db`, las 9 tablas y los datos semilla base.
 
 **Opción A — MySQL Workbench (recomendada):**
+
 1. Abre `server/database/rejuega_schema.sql` en Workbench.
 2. Clic en el ícono de rayo (⚡ Execute).
 
@@ -198,7 +208,7 @@ Salida esperada:
 - `http://localhost:3000` → JSON de estado de la API.
 - `http://localhost:3000/api/materiales` → lista 7 materiales.
 
-💡 El servidor escucha en `0.0.0.0` para permitir conexiones desde emulador y celulares en la misma red.
+💡 El servidor escucha en `0.0.0.0` y el middleware `cors` acepta origen dinámico con soporte de preflight `OPTIONS`, para permitir emulador, celulares y Flutter Web.
 
 ---
 
@@ -220,20 +230,24 @@ New-NetFirewallRule -DisplayName "Node.js ReJuega API" -Direction Inbound -Proto
 ipconfig
 ```
 
-Copia la **Dirección IPv4** (ej. `192.168.1.100`).
+Copia la **Dirección IPv4** (ej. `192.168.100.106`).
 
 ### 6.3 Configurar la app
 
 **Kotlin** — edita `app/src/main/java/pe/rejuega/app/data/remote/ApiConfig.kt`:
 
 ```kotlin
-const val NODE_BASE_URL = "http://TU_IP_LOCAL:3000/"   // ej. http://192.168.1.100:3000/
+const val NODE_BASE_URL = "http://TU_IP_LOCAL:3000/"   // ej. http://192.168.100.106:3000/
 ```
 
-**Flutter** — edita `rejuega_flutter/lib/data/remote/api/api_config.dart`:
+**Flutter** — la URL es inyectable al compilar (ver sección 16.4). Por defecto usa tu IP local en `lib/data/remote/api/api_config.dart`:
 
 ```dart
-static const String nodeBaseUrl = 'http://TU_IP_LOCAL:3000/';
+static const String _urlDefinida = String.fromEnvironment(
+  'NODE_URL',
+  defaultValue: 'http://192.168.100.106:3000/',
+);
+static String get nodeBaseUrl => kIsWeb ? 'http://localhost:3000/' : _urlDefinida;
 ```
 
 📶 Tu PC y tu celular deben estar en la **misma red Wi-Fi**.
@@ -342,14 +356,13 @@ flutter pub get
 
 Asegúrate de que `rejuega_flutter/android/app/google-services.json` exista. Pídelo por zip si falta.
 
-### 8.4 Configurar la IP del servidor
+### 8.4 Configurar la URL del servidor
 
-Edita `lib/data/remote/api/api_config.dart`:
+La URL es inyectable con `--dart-define=NODE_URL=...` (ver sección 16.4). Para desarrollo local basta el `defaultValue` de `api_config.dart` con tu IP.
+
+Timeouts holgados para redes Wi-Fi lentas (evitan el banner "Sin conexión" falso):
 
 ```dart
-static const String nodeBaseUrl = 'http://TU_IP_LOCAL:3000/';
-
-// Timeouts holgados para redes Wi-Fi lentas (evitan el banner "Sin conexión" falso):
 static const int connectTimeoutSeconds = 15;
 static const int receiveTimeoutSeconds = 20;
 static const int sendTimeoutSeconds = 20;
@@ -392,7 +405,7 @@ O desde Android Studio: abrir la carpeta `rejuega_flutter` y hacer clic en ▶.
 flutter clean                    # Limpia el build
 flutter pub get                  # Reinstala dependencias
 flutter analyze                  # Analiza el código
-flutter test                     # Ejecuta pruebas unitarias y de widget
+flutter test                     # Ejecuta pruebas unitarias, widget e integración
 flutter test integration_test/   # Ejecuta pruebas E2E en dispositivo
 flutter build apk                # Compila APK release
 flutter build appbundle          # Compila AAB para Play Store
@@ -400,7 +413,7 @@ flutter build appbundle          # Compila AAB para Play Store
 
 ### 8.8 Reglas de Firestore (obligatorias para edición y roles)
 
-Firebase Console → **Firestore Database → Reglas** → pega y publica:
+Firebase Console → **Firestore Database → Reglas** → pega y publica. Estas mismas reglas viven en `firestore-tests/firestore.rules` y se validan automáticamente con el emulador (sección 15):
 
 ```text
 rules_version = '2';
@@ -484,6 +497,25 @@ service cloud.firestore {
 }
 ```
 
+### 8.9 Ejecutar en navegador (Flutter Web)
+
+```bash
+flutter create --platforms=web .   # solo la primera vez (crea web/)
+flutter run -d chrome
+```
+
+Ajustes ya aplicados para Web:
+
+| Punto                             | Estado                                                                                        |
+| --------------------------------- | --------------------------------------------------------------------------------------------- |
+| CORS en `server.js`               | ✅ Origen dinámico + preflight `OPTIONS` + credenciales                                       |
+| `firebase_options.dart`           | ✅ Constante `web` + `currentPlatform` con `kIsWeb`                                           |
+| FCM en Web                        | ✅ Omitido con `if (kIsWeb) return;` en `fcm_service.dart`                                    |
+| `dart:io` removido                | ✅ Cloudinary usa `XFile` + `MultipartFile.fromBytes`; previews con `Image.memory(Uint8List)` |
+| Geolocalización, flutter_map, PDF | ✅ Compatibles con Web (permisos del navegador / tiles HTTP / impresión nativa)               |
+
+⚠️ En Web, `nodeBaseUrl` apunta a `http://localhost:3000/` (servidor en la misma PC).
+
 ---
 
 ## 9. Estructura del proyecto
@@ -505,11 +537,11 @@ ReJuega/
 │       ├── utils/                # RefreshTrigger, fechas, imágenes
 │       └── service/              # Servicio FCM
 │
-├── rejuega_flutter/              # APP FLUTTER — en pruebas finales
+├── rejuega_flutter/              # APP FLUTTER — congelada en v1.0-dev
 │   ├── lib/
 │   │   ├── app.dart              # MaterialApp + ProviderScope
 │   │   ├── main.dart             # Punto de entrada
-│   │   ├── firebase_options.dart # Configuración generada por FlutterFire
+│   │   ├── firebase_options.dart # Configuración FlutterFire (android + web)
 │   │   │
 │   │   ├── data/
 │   │   │   ├── local/            # Almacenamiento local (reservado)
@@ -539,7 +571,7 @@ ReJuega/
 │   │   │   ├── date_utils.dart
 │   │   │   ├── location_utils.dart
 │   │   │   ├── logger.dart
-│   │   │   ├── report_pdf_service.dart
+│   │   │   ├── report_pdf_service.dart   # normaliza Unicode con _safe()
 │   │   │   └── report_service.dart
 │   │   │
 │   │   ├── view/                 # UI (screens, widgets, layouts, router, theme)
@@ -548,7 +580,7 @@ ReJuega/
 │   │   │   ├── theme/
 │   │   │   │   ├── app_colors.dart
 │   │   │   │   └── app_theme.dart
-│   │   │   ├── widgets/app_drawer.dart
+│   │   │   ├── widgets/app_drawer.dart   # menú segmentado por rol
 │   │   │   └── screens/
 │   │   │       ├── admin/        # Dashboard, campañas, donaciones, puntos,
 │   │   │       │                 # eventos, galería, usuarios
@@ -566,13 +598,29 @@ ReJuega/
 │   │   │       └── test/         # Pruebas de servidor y capa de datos
 │   │   │
 │   │   └── viewmodel/            # Providers Riverpod
-│   │       ├── auth_providers.dart
+│   │       ├── auth_providers.dart     # AuthRefreshNotifier con guarda _disposed
 │   │       ├── campaign_providers.dart
 │   │       └── data_providers.dart
 │   │
-│   ├── test/                     # Pruebas unitarias y de widget
-│   ├── integration_test/         # Pruebas E2E
-│   └── pubspec.yaml              # Dependencias Flutter
+│   ├── test/
+│   │   ├── unit/                 # 🔵 T1: ReportService, parse_utils, date_utils, modelos, logger
+│   │   ├── widget/               # 🟣 T2: KpiCard, BarRow, AppDrawer por rol
+│   │   └── integration/          # 🟠 T3: NodeApi y repositorios contra Node real
+│   ├── integration_test/         # 🔴 T4: E2E login + navegación por drawer (celular)
+│   └── pubspec.yaml
+│
+├── firestore-tests/              # 🟤 T6: pruebas de reglas con emulador local
+│   ├── firebase.json             # Configuración del emulador (puerto 8080)
+│   ├── firestore.rules           # Copia exacta de las reglas publicadas
+│   ├── rules.test.mjs            # 12 casos con @firebase/rules-unit-testing
+│   └── package.json
+│
+├── docs/pruebas/                 # Evidencias de QA
+│   ├── cierre_t1_t3.log
+│   ├── cierre_t4_e2e.log
+│   ├── cierre_t6_reglas.log
+│   ├── ACTA_CIERRE_V1.0-DEV.md
+│   └── t6/                       # Capturas del emulador
 │
 └── server/                       # SERVIDOR NODE.JS (compartido por ambas apps)
     ├── database/rejuega_schema.sql   # Esquema MySQL + datos semilla
@@ -580,10 +628,10 @@ ReJuega/
     │   ├── seed-to-firebase.js       # MySQL → Firestore (backup inicial)
     │   └── sync-from-firebase.js     # Firestore → MySQL (reconciliación)
     ├── src/
-    │   ├── models/                   # Consultas SQL
+    │   ├── models/                   # Consultas SQL (incluye DELETE de puntos/eventos/notifs)
     │   ├── controllers/              # Lógica de negocio y códigos HTTP
     │   └── routes/                   # Endpoints REST
-    ├── server.js                     # Entrada + auto-reconciliación
+    ├── server.js                     # Entrada + CORS dinámico + auto-reconciliación
     ├── db.js                         # Pool MySQL + Firestore (firebase-admin)
     ├── firebase-service-account.json # ⚠️ IGNORADO: pedir por zip
     ├── .env.example                  # Plantilla de variables (sí se sube)
@@ -594,46 +642,47 @@ ReJuega/
 
 ## 10. Endpoints disponibles
 
-Base: `http://localhost:3000` (o tu IP local).
+Base: `http://localhost:3000` (o tu IP local / URL pública de despliegue).
 
-| Método | Endpoint | Descripción |
-|---|---|---|
-| GET | `/api/materiales` | Lista materiales (huella ecológica) |
-| GET | `/api/materiales/:id` | Material por ID (404 si no existe) |
-| POST | `/api/materiales` | Crear material (400 si faltan campos) |
-| GET | `/api/campaigns` | Lista campañas (`?estado=Activa`) |
-| GET | `/api/campaigns/:id` | Campaña por ID |
-| POST | `/api/campaigns` | Crear campaña |
-| PUT | `/api/campaigns/:id` | Editar campaña |
-| PUT | `/api/campaigns/:id/estado` | Cerrar/activar campaña |
-| DELETE | `/api/campaigns/:id` | Eliminar campaña (cascada) |
-| GET | `/api/donations` | Lista donaciones (`?user_id=`, `?campaign_id=`) |
-| GET | `/api/donations/:id` | Donación por ID + historial |
-| POST | `/api/donations` | Registrar donación |
-| PUT | `/api/donations/:id` | Editar donación (solo estado Pendiente) |
-| PUT | `/api/donations/:id/estado` | Avanzar/rechazar estado (trazabilidad) |
-| DELETE | `/api/donations/:id` | Eliminar donación (solo Pendiente) |
-| GET | `/api/users` | Lista usuarios |
-| GET | `/api/users/:uid` | Usuario por UID |
-| POST | `/api/users/sync` | Sincronizar usuario desde Firebase Auth |
-| PUT | `/api/users/:uid` | Actualizar perfil (incluye `fcm_token`) |
-| PUT | `/api/users/:uid/rol` | Cambiar rol (**solo Administrador**) |
-| GET | `/api/delivery-points` | Puntos fijos de recojo |
-| POST | `/api/delivery-points` | Crear punto fijo |
-| PUT | `/api/delivery-points/:id` | Editar punto fijo |
-| DELETE | `/api/delivery-points/:id` | Eliminar punto fijo |
-| GET | `/api/pickup-events` | Eventos de recojo (`?campaign_id=`) |
-| POST | `/api/pickup-events` | Crear evento |
-| PUT | `/api/pickup-events/:id` | Editar evento |
-| DELETE | `/api/pickup-events/:id` | Eliminar evento |
-| GET | `/api/campaign-gallery/campaign/:id` | Evidencias de una campaña |
-| POST | `/api/campaign-gallery` | Subir evidencia |
-| DELETE | `/api/campaign-gallery/:id` | Eliminar evidencia |
-| GET | `/api/notifications/user/:uid` | Notificaciones de un usuario |
-| GET | `/api/notifications/user/:uid/unread-count` | Conteo de no leídas |
-| POST | `/api/notifications` | Crear notificación |
-| PUT | `/api/notifications/:id/read` | Marcar una como leída |
-| PUT | `/api/notifications/user/:uid/read-all` | Marcar todas como leídas |
+| Método | Endpoint                                    | Descripción                                     |
+| ------ | ------------------------------------------- | ----------------------------------------------- |
+| GET    | `/api/materiales`                           | Lista materiales (huella ecológica)             |
+| GET    | `/api/materiales/:id`                       | Material por ID (404 si no existe)              |
+| POST   | `/api/materiales`                           | Crear material (400 si faltan campos)           |
+| GET    | `/api/campaigns`                            | Lista campañas (`?estado=Activa`)               |
+| GET    | `/api/campaigns/:id`                        | Campaña por ID                                  |
+| POST   | `/api/campaigns`                            | Crear campaña                                   |
+| PUT    | `/api/campaigns/:id`                        | Editar campaña                                  |
+| PUT    | `/api/campaigns/:id/estado`                 | Cerrar/activar campaña                          |
+| DELETE | `/api/campaigns/:id`                        | Eliminar campaña (cascada)                      |
+| GET    | `/api/donations`                            | Lista donaciones (`?user_id=`, `?campaign_id=`) |
+| GET    | `/api/donations/:id`                        | Donación por ID + historial                     |
+| POST   | `/api/donations`                            | Registrar donación                              |
+| PUT    | `/api/donations/:id`                        | Editar donación (solo estado Pendiente)         |
+| PUT    | `/api/donations/:id/estado`                 | Avanzar/rechazar estado (trazabilidad)          |
+| DELETE | `/api/donations/:id`                        | Eliminar donación (solo Pendiente)              |
+| GET    | `/api/users`                                | Lista usuarios                                  |
+| GET    | `/api/users/:uid`                           | Usuario por UID                                 |
+| POST   | `/api/users/sync`                           | Sincronizar usuario desde Firebase Auth         |
+| PUT    | `/api/users/:uid`                           | Actualizar perfil (incluye `fcm_token`)         |
+| PUT    | `/api/users/:uid/rol`                       | Cambiar rol (**solo Administrador**, 403 si no) |
+| GET    | `/api/delivery-points`                      | Puntos fijos de recojo                          |
+| POST   | `/api/delivery-points`                      | Crear punto fijo                                |
+| PUT    | `/api/delivery-points/:id`                  | Editar punto fijo                               |
+| DELETE | `/api/delivery-points/:id`                  | Eliminar punto fijo                             |
+| GET    | `/api/pickup-events`                        | Eventos de recojo (`?campaign_id=`)             |
+| POST   | `/api/pickup-events`                        | Crear evento                                    |
+| PUT    | `/api/pickup-events/:id`                    | Editar evento                                   |
+| DELETE | `/api/pickup-events/:id`                    | Eliminar evento                                 |
+| GET    | `/api/campaign-gallery/campaign/:id`        | Evidencias de una campaña                       |
+| POST   | `/api/campaign-gallery`                     | Subir evidencia                                 |
+| DELETE | `/api/campaign-gallery/:id`                 | Eliminar evidencia                              |
+| GET    | `/api/notifications/user/:uid`              | Notificaciones de un usuario                    |
+| GET    | `/api/notifications/user/:uid/unread-count` | Conteo de no leídas                             |
+| POST   | `/api/notifications`                        | Crear notificación                              |
+| PUT    | `/api/notifications/:id/read`               | Marcar una como leída                           |
+| PUT    | `/api/notifications/user/:uid/read-all`     | Marcar todas como leídas                        |
+| DELETE | `/api/notifications/:id`                    | Eliminar notificación                           |
 
 ---
 
@@ -651,31 +700,32 @@ Base: `http://localhost:3000` (o tu IP local).
 ```
 
 - **Lectura:** Node primero; si falla (server caído), Firestore; si falla, Room o semilla local.
-- **Escritura:** Node (MySQL) + copia best-effort en Firestore (con logs visibles de OK/FAIL).
+- **Escritura:** Node (MySQL) + copia best-effort en Firestore (con logs visibles de OK/FAIL y `SetOptions(merge: true)`).
 - **Auto-reconciliación:** al arrancar el servidor, todo lo que exista solo en Firestore se integra a MySQL (`INSERT IGNORE`, sin duplicar).
 - **Autenticación:** Firebase Auth (login, registro, cambio de contraseña por correo).
-- **Imágenes:** Cloudinary (la app sube y guarda la URL).
-- **Notificaciones push:** Firebase Cloud Messaging (token guardado en MySQL vía `PUT /api/users/:uid`).
+- **Imágenes:** Cloudinary (la app sube y guarda la URL; sin `dart:io`, compatible Web).
+- **Notificaciones push:** Firebase Cloud Messaging (token guardado en MySQL vía `PUT /api/users/:uid`; omitido en Web).
 - **Mapas:** osmdroid / OpenStreetMap (Kotlin) — `flutter_map` / OpenStreetMap (Flutter). Sin API key.
 - **Geocoding:** Nominatim (OpenStreetMap) para búsqueda de direcciones al crear puntos/eventos.
-- **Reportes:** generación de PDF en el propio dispositivo (`pdf` + `printing`), sin servicios externos.
+- **Reportes:** generación de PDF en el propio dispositivo (`pdf` + `printing`), sin servicios externos; caracteres Unicode normalizados con `_safe()`.
 - **Offline:** con el servidor caído, la app sigue leyendo desde Firestore y muestra el banner "Sin conexión con el servidor".
 
 ---
 
 ## 12. Sistema de roles
 
-| Capacidad | Donante | Gestor | Administrador |
-|---|:---:|:---:|:---:|
-| Ver campañas y donar juguetes | ✅ | ✅ | ✅ |
-| Mis donaciones, huella, impacto, mapa (menú donante) | ✅ | ❌ | ❌ |
-| Panel de gestión (campañas, donaciones, puntos, eventos, galería, reportes) | ❌ | ✅ | ✅ |
-| Ver lista de usuarios | ❌ | ✅ | ✅ |
-| Cambiar rol de un usuario | ❌ | ❌ | ✅ |
-| Reporte "Usuarios y Roles" (R8) | ❌ | ❌ | ✅ |
-| Pruebas del Servidor (menú) | ❌ | ✅ | ✅ |
+| Capacidad                                                                   | Donante | Gestor | Administrador |
+| --------------------------------------------------------------------------- | :-----: | :----: | :-----------: |
+| Ver campañas y donar juguetes                                               |   ✅    |   ✅   |      ✅       |
+| Mis donaciones, huella, impacto, mapa (menú donante)                        |   ✅    |   ❌   |      ❌       |
+| Panel de gestión (campañas, donaciones, puntos, eventos, galería, reportes) |   ❌    |   ✅   |      ✅       |
+| Ver lista de usuarios                                                       |   ❌    |   ✅   |      ✅       |
+| Cambiar rol de un usuario                                                   |   ❌    |   ❌   |      ✅       |
+| Reporte "Usuarios y Roles" (R8)                                             |   ❌    |   ❌   |      ✅       |
+| Pruebas del Servidor (menú)                                                 |   ❌    |   ✅   |      ✅       |
 
 **Segmentación de UI (versión Flutter):**
+
 - El drawer y el toolbar cambian según el rol en vivo (StreamProvider sobre Firestore).
 - Toolbar: la hojita (Huella Ecológica) solo aparece para Donante; la campana y logout para todos.
 - Donante: NO ve "Pruebas del Servidor" ni la sección GESTIÓN.
@@ -686,17 +736,17 @@ Base: `http://localhost:3000` (o tu IP local).
 - Solo un Administrador puede cambiar roles (el servidor valida y responde 403 si no).
 - El cambio solo funciona con el servidor encendido (actualiza MySQL y Firestore a la vez).
 - Un Admin no puede quitarse el rol a sí mismo (protección contra quedar sin admins).
-- Con el servidor caído, la app muestra: *"Servidor no disponible. No puedes cambiar roles…"*
+- Con el servidor caído, la app muestra: _"Servidor no disponible. No puedes cambiar roles…"_
 
 ---
 
 ## 13. Scripts de sincronización y respaldo
 
-| Comando | Dirección | Cuándo usarlo |
-|---|---|---|
-| (automático al arrancar) | Firestore → MySQL | Siempre: el servidor se auto-reconcilia al iniciar |
+| Comando                      | Dirección         | Cuándo usarlo                                             |
+| ---------------------------- | ----------------- | --------------------------------------------------------- |
+| (automático al arrancar)     | Firestore → MySQL | Siempre: el servidor se auto-reconcilia al iniciar        |
 | `npm run sync:from-firebase` | Firestore → MySQL | Manual, tras una caída larga o para forzar reconciliación |
-| `npm run seed:to-firebase` | MySQL → Firestore | Una vez, para sembrar el backup inicial desde MySQL |
+| `npm run seed:to-firebase`   | MySQL → Firestore | Una vez, para sembrar el backup inicial desde MySQL       |
 
 **Notas:**
 
@@ -725,97 +775,201 @@ Organizado por tipo de prueba, de más simple a más complejo (pirámide de test
 
 ### Cuadro de tipos de prueba
 
-| # | Tipo | Qué valida | Herramienta | Automatizable | Dificultad | N° aprox |
-|---|---|---|---|:---:|:---:|:---:|
-| T1 | 🔵 Unitaria | Lógica pura aislada (sin red, sin UI) | `flutter_test` + `mocktail` | ✅ | 🟢 Fácil | ~25 |
-| T2 | 🟣 Widget | UI de un componente aislado | `flutter_test` + `WidgetTester` | ✅ | 🟡 Media | ~10 |
-| T3 | 🟠 Integración | Conexión entre capas (repo ↔ Node/Firestore) | `flutter_test` + servidor real | ⚠️ Semi | 🟡 Media | ~8 |
-| T4 | 🔴 E2E | Flujos completos de usuario en app real | `integration_test` | ✅ | 🟠 Media-Alta | ~5 |
-| T5 | 🟢 Regresión | Lo que ya funcionaba sigue funcionando | Reusar T3/T4 + manual | ⚠️ Semi | 🟢 Fácil | ~10 |
-| T6 | 🟤 Seguridad | Reglas de Firestore por rol | Manual + Firebase Console | ❌ Manual | 🟡 Media | ~8 |
-| T7 | ⚪ Rendimiento | Tiempos de carga, memoria | DevTools | ⚠️ Semi | 🟢 Fácil | ~4 |
-| T8 | 📱 Compatibilidad | Funciona en distintos dispositivos | Manual | ❌ Manual | 🟢 Fácil | ~3 |
-
-### Orden de ejecución recomendado
-
-1. **T1 Unitarias** → pruebas de lógica pura: `ReportService`, `parse_utils`, `AppDateUtils`, modelos (~30 min)
-2. **T2 Widget** → `KpiCard`, `BarRow`, `AppDrawer` por rol (~20 min)
-3. **T3 Integración** → repositorios contra Node real (~15 min)
-4. **T4 E2E** → 2 flujos críticos con `integration_test` (~45 min)
-5. **T6 Seguridad** → Simulador de Reglas de Firebase (~20 min)
-6. **T7 Rendimiento** → DevTools (FPS, memoria) (~15 min)
-7. **T5 Regresión** → `flutter test` completo (~10 min)
-8. **T8 Compatibilidad** → distintos dispositivos y modo oscuro (~20 min)
-
-### Dependencias de testing
-
-```bash
-flutter pub add --dev mocktail
-flutter pub add --dev integration_test
-flutter pub add --dev http_mock_adapter
-```
+| #   | Tipo              | Qué valida                                      | Herramienta                                     | Automatizable |
+| --- | ----------------- | ----------------------------------------------- | ----------------------------------------------- | :-----------: |
+| T1  | 🔵 Unitaria       | Lógica pura aislada (sin red, sin UI)           | `flutter_test` + `mocktail`                     |      ✅       |
+| T2  | 🟣 Widget         | UI de un componente aislado                     | `flutter_test` + `WidgetTester`                 |      ✅       |
+| T3  | 🟠 Integración    | Conexión entre capas (repo/NodeApi ↔ Node real) | `flutter_test` + servidor real                  |    ⚠️ Semi    |
+| T4  | 🔴 E2E            | Flujos completos de usuario en app real         | `integration_test`                              |      ✅       |
+| T5  | 🟢 Regresión      | Lo que ya funcionaba sigue funcionando          | Re-ejecutar T1–T4                               |    ⚠️ Semi    |
+| T6  | 🟤 Seguridad      | Reglas de Firestore por rol                     | Emulador local + `@firebase/rules-unit-testing` |      ✅       |
+| T7  | ⚪ Rendimiento    | Tiempos de carga, memoria                       | DevTools                                        |    ⚠️ Semi    |
+| T8  | 📱 Compatibilidad | Funciona en distintos dispositivos              | Manual                                          |   ❌ Manual   |
 
 ### Estructura de carpetas de pruebas
 
 ```text
 rejuega_flutter/
 ├── test/
-│   ├── unit/                 # 🔵 Unitarias
-│   ├── widget/               # 🟣 Widget
-│   └── integration/          # 🟠 Integración (requiere Node corriendo)
-└── integration_test/         # 🔴 E2E (requiere celular/emulador)
+│   ├── unit/                 # 🔵 T1
+│   ├── widget/               # 🟣 T2
+│   └── integration/          # 🟠 T3 (requiere Node corriendo)
+└── integration_test/         # 🔴 T4 (requiere celular/emulador)
+
+firestore-tests/              # 🟤 T6 (emulador local, sin facturación)
+├── firebase.json
+├── firestore.rules
+└── rules.test.mjs
 ```
 
 ### Comandos para ejecutar pruebas
 
 ```bash
-flutter test test/unit/           # Unitarias
-flutter test test/widget/         # Widget
-flutter test test/integration/    # Integración (con Node corriendo)
-flutter test integration_test/    # E2E en dispositivo
-flutter test                      # Todas (unit + widget)
+flutter test test/unit/           # T1 Unitarias
+flutter test test/widget/         # T2 Widget
+flutter test test/integration/    # T3 Integración (con Node corriendo)
+flutter test integration_test/    # T4 E2E en dispositivo
+flutter test                      # T1+T2+T3 juntas
+
+cd firestore-tests
+npx firebase emulators:exec --only firestore --project rejuega-test-local "node --test rules.test.mjs"   # T6
 ```
 
 ---
 
-## 15. 🐞 Solución de problemas
+## 15. ✅ Resultados de pruebas y cierre v1.0-dev
 
-| Síntoma | Causa probable | Solución |
-|---|---|---|
-| `jlink.exe does not exist` al compilar | Gradle usa el JRE de VS Code | Sección 7.2 (JVM 21/17) |
-| Pruebas del servidor salen OFF | Servidor apagado o URL mal | `npm run dev` y revisar `ApiConfig.kt` / `api_config.dart` |
-| OFF solo en emulador | URL con `localhost` | Usar `http://10.0.2.2:3000/` |
-| OFF solo en celular | Firewall, IP cambió o distinta Wi-Fi | Sección 6 + `ipconfig` |
-| Banner "Sin conexión" solo al abrir (Flutter) | Primer fetch con red inestable | Ya hay reintento automático; si persiste, sube timeouts (8.4) |
-| `EADDRINUSE: port 3000` | Puerto ocupado | Cierra la otra instancia o cambia `PORT` |
-| `Cannot GET /` | Falta ruta raíz o archivo equivocado | Verifica `server.js` y prueba `/api/materiales` |
-| `Cannot read properties of undefined (reading 'cert')` | Falta `firebase-admin` o la clave de servicio | `npm install firebase-admin` + colocar `firebase-service-account.json` |
-| Push bloqueado por GitHub (GH013, secret) | Se commiteó la clave de servicio | Sacarla del historial (rebase) y rotar la clave |
-| Fecha "31/12/1969" en la app | `fecha_registro` nula o sin normalizar | Reiniciar el servidor (normalización `aMillis`); verificar MySQL |
-| El rol vuelve a Donante al re-loguear | Cambio de rol hecho con server caído | Cambiar roles solo con server ON |
-| `Cleartext HTTP not permitted` (Kotlin) | Falta permiso en Manifest | Sección 7.5 |
-| Gradle cache corrupto | Caché de configuración | `.\gradlew --stop` + `clean` + Invalidate Caches |
-| No carga el mapa (Kotlin) | Sin User-Agent osmdroid | Verificar `Configuration` en `ReJuegaApp.kt` |
-| No carga el mapa (Flutter) | Sin `userAgentPackageName` en `TileLayer` | Verificar `map_screen.dart` |
-| Login falla | Cuenta no existe en Firebase | Registrar cuenta nueva desde la app |
-| `permission_handler_android requires SDK 37` (Flutter) | Plugin requiere SDK mayor | `compileSdk = 37` en `android/app/build.gradle.kts` (sección 8.5) |
-| `requires core library desugaring` (Flutter) | `flutter_local_notifications` requiere desugaring | Habilitar `isCoreLibraryDesugaringEnabled = true` + dependencia `desugar_jdk_libs` (sección 8.5) |
-| PDF muestra recuadros con X (CO₂, flechas) | Helvetica no soporta subíndices/flechas Unicode | `report_pdf_service.dart` ya normaliza con `_safe()` |
-| `Bind parameters must not contain undefined` | Flutter enviaba campos vacíos al crear puntos/eventos | Strings vacíos → `null` en `punto_recojo_repository.dart` |
-| `Illegal percent encoding in URI` al donar | Título con ñ/espacios en la ruta | El título viaja por `extra`, no por la URI |
-| Edición no se refleja en Firestore | `set()` sin merge o catch silencioso | Repositorios usan `SetOptions(merge: true)` + logs visibles |
-| `permission-denied` en Firestore | Reglas desactualizadas | Publicar las reglas de la sección 8.8 |
-| Botón retroceso cierra la app | Navegación con `go()` en lugar de `push()` | Drawer y pantallas usan `context.push()` |
+Al congelar el desarrollo (tag `v1.0-dev` en `flutter-migration`), el estado de QA es:
+
+| Suite                                  | Comando                          | Pruebas | Resultado           | Evidencia                              |
+| -------------------------------------- | -------------------------------- | ------- | ------------------- | -------------------------------------- |
+| T1+T2+T3 (unit / widget / integración) | `flutter test`                   | ~60     | ✅ All tests passed | `docs/pruebas/cierre_t1_t3.log`        |
+| T4 E2E (login + drawer por rol)        | `flutter test integration_test/` | 4       | ✅ All tests passed | `docs/pruebas/cierre_t4_e2e.log`       |
+| T6 Reglas Firestore (emulador)         | `emulators:exec` + `node --test` | 12      | ✅ pass 12 / fail 0 | `docs/pruebas/cierre_t6_reglas.log`    |
+| **Total cerrado**                      |                                  | **~76** | **✅ Verde**        | `docs/pruebas/ACTA_CIERRE_V1.0-DEV.md` |
+
+### Casos T6 validados (reglas por rol)
+
+| #   | Caso                                | Esperado     |
+| --- | ----------------------------------- | ------------ |
+| 1   | Donante lee su propio perfil        | ✅ Permitido |
+| 2   | Donante lee perfil ajeno            | ❌ Denegado  |
+| 3   | Admin lee cualquier perfil          | ✅ Permitido |
+| 4   | Donante crea campaña                | ❌ Denegado  |
+| 5   | Gestor crea campaña                 | ✅ Permitido |
+| 6   | Admin crea campaña                  | ✅ Permitido |
+| 7   | Donante edita su donación Pendiente | ✅ Permitido |
+| 8   | Donante edita donación Aprobada     | ❌ Denegado  |
+| 9   | Gestor cambia rol                   | ❌ Denegado  |
+| 10  | Admin cambia rol                    | ✅ Permitido |
+| 11  | Sin sesión: cualquier acceso        | ❌ Denegado  |
+| 12  | Donante marca su notificación leída | ✅ Permitido |
+
+### Fuera de alcance (trabajo futuro declarado)
+
+- **T5** regresión formalizada como script/CI (se re-ejecutan T1–T4 manualmente antes de cada tag).
+- **T7** métricas de rendimiento con DevTools.
+- **T8** matriz de compatibilidad multi-dispositivo.
+- Paridad de reportes en la app Kotlin y CI/CD con GitHub Actions.
+
+### Limitaciones conocidas
+
+- FCM no disponible en Flutter Web (omitido con `kIsWeb`).
+- Contraseñas de E2E en texto plano (entorno académico; se migrarán a `--dart-define` en release).
+- El simulador de reglas de Firebase Console requiere facturación; por eso T6 se valida con **emulador local**, que es equivalente y gratuito.
 
 ---
 
-## 16. Buenas prácticas Git
+## 16. 🚀 Release y despliegue (plan F0–F6)
+
+Rama de trabajo: `release/v1.0` (creada desde el tag `v1.0-dev`). En esta rama **no se agrega funcionalidad nueva**, solo configuración de release.
+
+| Fase | Nombre               | Qué se hace                                                                                     | Entregable                    | Estado       |
+| ---- | -------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------- | ------------ |
+| F0   | 🧊 Congelamiento     | Verificación verde T1–T6, limpieza, acta, tag `v1.0-dev`                                        | Tag + logs en `docs/pruebas/` | 🟡 En curso  |
+| F1   | 🌿 Rama de release   | `git checkout -b release/v1.0 v1.0-dev`                                                         | Rama creada                   | ⏳ Pendiente |
+| F2   | 🎨 Identidad         | Ícono propio (`flutter_launcher_icons`) + label "ReJuega"                                       | Ícono en launcher             | ⏳ Pendiente |
+| F3   | ☁️ Servidor en línea | Node en **Render** + MySQL compatible en **TiDB Cloud Serverless** + keep-awake con UptimeRobot | URL pública HTTPS             | ⏳ Pendiente |
+| F4   | 📱 APK release       | `flutter build apk --split-per-abi --dart-define=NODE_URL=<url>`                                | APK instalable                | ⏳ Pendiente |
+| F5   | 📶 Verificación 4G   | Smoke test de 8 puntos sin Wi-Fi                                                                | Checklist en verde            | ⏳ Pendiente |
+| F6   | 📄 Cierre documental | README + informe final + tag `v1.0.0`                                                           | Entregable final              | ⏳ Pendiente |
+
+### 16.1 Ícono y nombre (F2)
+
+```bash
+flutter pub add --dev flutter_launcher_icons
+# colocar PNG 1024x1024 en assets/icon/icono_rejuega.png
+dart run flutter_launcher_icons
+```
+
+Config en `pubspec.yaml`:
+
+```yaml
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/icono_rejuega.png"
+  min_sdk_android: 21
+  adaptive_icon_background: "#388E3C"
+  adaptive_icon_foreground: "assets/icon/icono_rejuega.png"
+```
+
+Y en `android/app/src/main/AndroidManifest.xml`: `android:label="ReJuega"`.
+
+### 16.2 Despliegue gratuito del servidor (F3)
+
+| Componente    | Servicio                                     | Plan                             | Rol                         |
+| ------------- | -------------------------------------------- | -------------------------------- | --------------------------- |
+| API Node      | **Render.com** (Web Service, root `server/`) | Gratis                           | Corre `npm start` con HTTPS |
+| Base de datos | **TiDB Cloud Serverless**                    | Gratis (5 GB, protocolo MySQL 8) | Reemplaza MySQL local       |
+| Keep-awake    | **UptimeRobot** (ping cada 5 min)            | Gratis                           | Evita cold-start de Render  |
+
+Variables de entorno en Render: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `PORT`, `ALLOWED_ORIGINS=*`. El esquema se crea ejecutando `rejuega_schema.sql` contra TiDB desde Workbench; la auto-reconciliación semea el resto al primer arranque.
+
+**Plan B** (contingencia el día de la sustentación): túnel desde tu PC con `cloudflared tunnel --url http://localhost:3000` (HTTPS sin registro) o `ngrok http 3000` (con header `ngrok-skip-browser-warning` en `http_client.dart`).
+
+### 16.3 URL inyectable y builds (F4)
+
+```bash
+# APK para red local (default del código)
+flutter build apk --split-per-abi
+
+# APK para cualquier red (4G, otra Wi-Fi)
+flutter build apk --split-per-abi --dart-define=NODE_URL=https://TU-SERVICIO.onrender.com/
+```
+
+Salidas: `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` (celulares modernos) y variantes.
+
+### 16.4 Checklist de verificación F5 (con 4G, Wi-Fi apagado)
+
+1. Ícono y nombre "ReJuega" en launcher. 2. Login entra. 3. Home carga campañas. 4. Donar con foto. 5. Aprobar como Admin. 6. Reporte PDF. 7. Push llega. 8. Mapa carga tiles.
+
+---
+
+## 17. 🐞 Solución de problemas
+
+| Síntoma                                                                             | Causa probable                                       | Solución                                                                          |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `jlink.exe does not exist` al compilar                                              | Gradle usa el JRE de VS Code                         | Sección 7.2 (JVM 21/17)                                                           |
+| Pruebas del servidor salen OFF                                                      | Servidor apagado o URL mal                           | `npm run dev` y revisar `ApiConfig.kt` / `api_config.dart`                        |
+| OFF solo en emulador                                                                | URL con `localhost`                                  | Usar `http://10.0.2.2:3000/`                                                      |
+| OFF solo en celular                                                                 | Firewall, IP cambió o distinta Wi-Fi                 | Sección 6 + `ipconfig`                                                            |
+| Banner "Sin conexión" solo al abrir (Flutter)                                       | Primer fetch con red inestable                       | Reintento automático; si persiste, subir timeouts (8.4)                           |
+| `EADDRINUSE: port 3000`                                                             | Puerto ocupado                                       | Cierra la otra instancia o cambia `PORT`                                          |
+| `Cannot read properties of undefined (reading 'cert')`                              | Falta `firebase-admin` o la clave de servicio        | `npm install firebase-admin` + colocar `firebase-service-account.json`            |
+| Push bloqueado por GitHub (GH013, secret)                                           | Se commiteó la clave de servicio                     | Sacarla del historial (rebase) y rotar la clave                                   |
+| Fecha "31/12/1969" en la app                                                        | `fecha_registro` nula o sin normalizar               | Reiniciar el servidor (normalización `aMillis`); verificar MySQL                  |
+| El rol vuelve a Donante al re-loguear                                               | Cambio de rol hecho con server caído                 | Cambiar roles solo con server ON                                                  |
+| `Cleartext HTTP not permitted` (Kotlin)                                             | Falta permiso en Manifest                            | Sección 7.5                                                                       |
+| No carga el mapa (Kotlin / Flutter)                                                 | Sin User-Agent                                       | `Configuration` en `ReJuegaApp.kt` / `userAgentPackageName` en `TileLayer`        |
+| PDF muestra recuadros con X (CO₂, flechas)                                          | Helvetica no soporta subíndices/flechas Unicode      | `report_pdf_service.dart` normaliza con `_safe()`                                 |
+| `Bind parameters must not contain undefined`                                        | Campos vacíos al crear puntos/eventos                | Strings vacíos → `null` en `punto_recojo_repository.dart`                         |
+| `Illegal percent encoding in URI` al donar                                          | Título con ñ/espacios en la ruta                     | El título viaja por `extra`, no por la URI                                        |
+| `permission-denied` en Firestore                                                    | Reglas desactualizadas                               | Publicar las reglas de la sección 8.8                                             |
+| Botón retroceso cierra la app                                                       | Navegación con `go()` en lugar de `push()`           | Drawer y pantallas usan `context.push()`                                          |
+| HTTP 500 al crear puntos/eventos/galería en tests                                   | FK de MySQL: `campaign_id`/`uid` inexistentes        | Tests obtienen IDs reales en `setUp()` (ciclo CRUD aislado)                       |
+| HTTP 400 en `DELETE /api/donations/:id` en tests                                    | Solo se elimina en estado Pendiente                  | Cambiar nombre con `PUT` antes del DELETE, no el estado                           |
+| HTTP 400 falso en tests de integración (`TestWidgetsFlutterBinding` intercepta Dio) | El test runner bloquea HttpClient de Dio             | Tests T3 usan `NodeApi` (http puro) directamente                                  |
+| `[core/no-app] No Firebase App created` en tests                                    | Repositorios instancian `FirebaseFirestore.instance` | Tests T3 van por NodeApi; las reglas se prueban con emulador (`firestore-tests/`) |
+| `withSecurityContextDisabled is not a function`                                     | Nombre de API incorrecto                             | El método correcto es `withSecurityRulesDisabled`                                 |
+| `A request for permissions is already running` (FCM) en E2E                         | `requestPermission` duplicado entre tests            | Flag `_isInitializing` + reintento en `fcm_service.dart`                          |
+| `AuthRefreshNotifier was used after being disposed`                                 | Listener de Auth emite tras el dispose               | Flag `_disposed` + `cancel()` de suscripción en `auth_providers.dart`             |
+| Drawer no encuentra textos en tests de widget                                       | El Drawer no se abre / ListView lazy                 | `ScaffoldState.openDrawer()` + `scrollUntilVisible`                               |
+| `parseInt`/`parseDouble` "fallan" esperando null                                    | Contrato real devuelve 0                             | Tests ajustados al contrato (0 / 0.0)                                             |
+| 34 000+ archivos unversioned al commitear                                           | `node_modules/` de `firestore-tests/`                | `.gitignore` global: `node_modules/` y `firestore-tests/*.log`                    |
+| Simulador de reglas pide facturación                                                | Proyecto Firebase sin plan Blaze                     | Usar emulador local: `firestore-tests/` (sección 15)                              |
+
+---
+
+## 18. Buenas prácticas Git
 
 **Nunca subas:** `.env`, `firebase-service-account.json`, `node_modules`, `google-services.json`, contraseñas, claves privadas.
 
 **Archivos esenciales ignorados:** se comparten por .zip privado (sección 3), jamás por Git.
 
-**Ramas:** trabaja en `feature/nombre-corto` y haz merge con pull request.
+**Ramas:** desarrollo en `flutter-migration` (congelada); release en `release/v1.0`; features en `feature/nombre-corto` con pull request.
+
+**Tags:** `v1.0-dev` (cierre de desarrollo) y `v1.0.0` (entregable final de release).
 
 **Commits convencionales:** `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`.
 
@@ -827,14 +981,14 @@ flutter test                      # Todas (unit + widget)
 
 ---
 
-## 17. Comandos útiles
+## 19. Comandos útiles
 
 ```bash
 # Servidor
 cd server
 npm install                 # primera vez
 npm run dev                 # desarrollo con auto-reinicio y auto-reconciliación
-npm start                   # producción
+npm start                   # producción (usado en Render)
 npm run sync:from-firebase  # Firestore → MySQL (manual)
 npm run seed:to-firebase    # MySQL → Firestore (backup inicial)
 
@@ -850,56 +1004,65 @@ cd rejuega_flutter
 flutter clean
 flutter pub get
 flutter analyze
-flutter test
-flutter run
-flutter build apk
+flutter test                       # T1+T2+T3
+flutter test integration_test/     # T4 E2E (celular conectado)
+flutter run -d chrome              # Web
+flutter build apk --split-per-abi --dart-define=NODE_URL=<URL>
 flutter build appbundle
 
-# Red
+# Pruebas de reglas (T6)
+cd firestore-tests
+npx firebase emulators:exec --only firestore --project rejuega-test-local "node --test rules.test.mjs"
+
+# Ícono
+dart run flutter_launcher_icons
+
+# Red / túneles
 ipconfig
 New-NetFirewallRule -DisplayName "Node.js ReJuega API" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow
+cloudflared tunnel --url http://localhost:3000     # plan B de despliegue
 ```
 
 ---
 
-## 18. Datos semilla incluidos
+## 20. Datos semilla incluidos
 
 El script `rejuega_schema.sql` carga la semilla base:
 
-| Tabla | Registros base | Detalle |
-|---|---|---|
-| users | 8 | 2 administradores + 1 gestor + 5 donantes |
-| materials | 7 | Con imágenes y kg de CO₂ |
-| campaigns | 5 | 4 activas + 1 cerrada |
-| donations | 10 | En todos los estados de trazabilidad |
-| donation_history | 24 | Trazabilidad completa |
-| delivery_points | 3 | Puntos fijos en Trujillo |
-| pickup_events | 3 | Eventos ligados a campañas |
-| campaign_gallery | 5 | Evidencias fotográficas |
-| notifications | 5 | Leídas y no leídas |
+| Tabla            | Registros base | Detalle                                   |
+| ---------------- | -------------- | ----------------------------------------- |
+| users            | 8              | 2 administradores + 1 gestor + 5 donantes |
+| materials        | 7              | Con imágenes y kg de CO₂                  |
+| campaigns        | 5              | 4 activas + 1 cerrada                     |
+| donations        | 10             | En todos los estados de trazabilidad      |
+| donation_history | 24             | Trazabilidad completa                     |
+| delivery_points  | 3              | Puntos fijos en Trujillo                  |
+| pickup_events    | 3              | Eventos ligados a campañas                |
+| campaign_gallery | 5              | Evidencias fotográficas                   |
+| notifications    | 5              | Leídas y no leídas                        |
 
 💡 Tras el primer arranque del servidor, la auto-reconciliación agrega desde Firestore los datos de prueba del equipo (campañas, donaciones, puntos y usuarios adicionales creados en sesiones reales), por lo que los conteos finales serán mayores. Ambos conjuntos conviven sin duplicarse.
 
 ### Cuentas de prueba
 
-| Rol | Correo | Contraseña |
-|---|---|---|
-| Administrador | `admin@rejuega.app` | (canal del equipo) |
-| Gestor | `ana.torres@correo.com` | (canal del equipo) |
-| Donante | `donante@rejuega.app` | (canal del equipo) |
+| Rol           | Correo                  | Contraseña         |
+| ------------- | ----------------------- | ------------------ |
+| Administrador | `admin@rejuega.app`     | (canal del equipo) |
+| Gestor        | `ana.torres@correo.com` | (canal del equipo) |
+| Donante       | `donante@rejuega.app`   | (canal del equipo) |
 
 🔑 Por seguridad, las contraseñas no se publican en este README. También puedes registrar una cuenta nueva desde la pantalla de Login (nace como Donante; un Admin puede promoverla).
 
 ---
 
-## 🤝 Responsables y contacto
+## 21. 🤝 Responsables y contacto
 
-| Área | Responsable | Contacto |
-|---|---|---|
-| Backend Node/MySQL | (nombre) | (correo) |
-| App Android (Kotlin) | (nombre) | (correo) |
-| App Android (Flutter) | (nombre) | (correo) |
-| Firebase / Cloudinary | (nombre) | (correo) |
-| Documentación | (nombre) | (correo) |
+| Área                  | Responsable | Contacto |
+| --------------------- | ----------- | -------- |
+| Backend Node/MySQL    | (nombre)    | (correo) |
+| App Android (Kotlin)  | (nombre)    | (correo) |
+| App Android (Flutter) | (nombre)    | (correo) |
+| Firebase / Cloudinary | (nombre)    | (correo) |
+| Documentación         | (nombre)    | (correo) |
 
-Última actualización del documento: noviembre 2026 — Proyecto ReJuega, curso de Aplicaciones Móviles.
+Última actualización del documento: diciembre 2026 — Proyecto ReJuega, curso de Aplicaciones Móviles. Desarrollo Flutter congelado en `v1.0-dev`; release y despliegue en `release/v1.0`.
