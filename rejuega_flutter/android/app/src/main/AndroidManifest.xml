@@ -12,7 +12,7 @@
     <!-- (nuevo) Permisos para FCM -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
-        android:label="rejuega_flutter"
+        android:label="ReJuega"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true">
