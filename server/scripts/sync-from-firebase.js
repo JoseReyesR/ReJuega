@@ -1,40 +1,37 @@
 // (modificado) Script de reconciliación Firestore → MySQL
-// (modificado) Usa API MODULAR de firebase-admin (v12+)
-// (modificado) Carga credencial desde ENV (Base64) o archivo local
+// (modificado) Usa API MODULAR de firebase-admin (v12+) y el pool con SSL de db.js
 const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 
+const { pool, firestore: dbFirestore } = require('../db');
 const { initializeApp, cert, getApps } = require('firebase-admin/app');
 const { getFirestore } = require('firebase-admin/firestore');
-const mysql = require('mysql2/promise');
 
-// (modificado) Carga defensiva de la credencial de servicio Firebase
-let serviceAccount = null;
-if (process.env.FIREBASE_SERVICE_ACCOUNT_B64) {
-    try {
-        serviceAccount = JSON.parse(
-            Buffer.from(process.env.FIREBASE_SERVICE_ACCOUNT_B64, 'base64').toString('utf8')
-        );
-        console.log('✅ [sync] Credencial Firebase cargada desde ENV (Base64)');
-    } catch (e) {
-        console.error('❌ [sync] Error al decodificar FIREBASE_SERVICE_ACCOUNT_B64:', e.message);
-        process.exit(1);
+let fs = dbFirestore;
+
+if (!fs) {
+    let serviceAccount = null;
+    if (process.env.FIREBASE_SERVICE_ACCOUNT_B64) {
+        try {
+            serviceAccount = JSON.parse(
+                Buffer.from(process.env.FIREBASE_SERVICE_ACCOUNT_B64, 'base64').toString('utf8')
+            );
+        } catch (e) {
+            console.error('❌ [sync] Error al decodificar FIREBASE_SERVICE_ACCOUNT_B64:', e.message);
+        }
+    } else {
+        try {
+            serviceAccount = require('../firebase-service-account.json');
+        } catch (e) {}
     }
-} else {
-    try {
-        serviceAccount = require('../firebase-service-account.json');
-        console.log('✅ [sync] Credencial Firebase cargada desde archivo local');
-    } catch (e) {
-        console.error('❌ [sync] Sin credencial Firebase. Configura FIREBASE_SERVICE_ACCOUNT_B64 o coloca el archivo local.');
-        process.exit(1);
+
+    if (serviceAccount && getApps().length === 0) {
+        initializeApp({ credential: cert(serviceAccount) });
+        fs = getFirestore();
+    } else if (getApps().length > 0) {
+        fs = getFirestore();
     }
 }
-
-// (modificado) Solo inicializar si no hay app previa
-if (getApps().length === 0) {
-    initializeApp({ credential: cert(serviceAccount) });
-}
-const fs = getFirestore();
 
 // --- helpers de fecha ---
 const aFecha = (ms) => ms ? new Date(Number(ms)).toISOString().slice(0, 10) : null;
@@ -42,18 +39,15 @@ const aDateTime = (ms) => ms ? new Date(Number(ms)).toISOString().slice(0, 19).r
 
 // (modificado) Función exportable para reusar desde server.js
 async function reconcileFromFirebase() {
-    const conn = await mysql.createConnection({
-        host: process.env.DB_HOST,
-        port: process.env.DB_PORT || 3306,
-        user: process.env.DB_USER,
-        password: process.env.DB_PASSWORD,
-        database: process.env.DB_NAME
-    });
+    if (!fs) {
+        console.log('⏭️ Firestore no está configurado. Omitiendo reconciliación.');
+        return 0;
+    }
 
     // Asegura que un usuario exista para no violar FK
     async function ensureUser(uid) {
         if (!uid) return;
-        await conn.execute(
+        await pool.execute(
             'INSERT IGNORE INTO users (firebase_uid, nombre, correo, rol) VALUES (?, ?, ?, ?)',
             [uid, 'Sincronizado', uid + '@sync.local', 'Donante']
         );
@@ -62,7 +56,7 @@ async function reconcileFromFirebase() {
     // Asegura que una campaña exista para no violar FK
     async function ensureCampaign(id, titulo) {
         if (!id) return;
-        await conn.execute(
+        await pool.execute(
             'INSERT IGNORE INTO campaigns (id, titulo, descripcion, fecha_inicio, fecha_fin, estado) VALUES (?, ?, ?, ?, ?, ?)',
             [id, titulo || 'Campaña sincronizada', '', aFecha(Date.now()), aFecha(Date.now()), 'Activa']
         );
@@ -70,12 +64,34 @@ async function reconcileFromFirebase() {
 
     let n = 0;
 
+    // Usuarios
+    const snapU = await fs.collection('users').get();
+    for (const doc of snapU.docs) {
+        const u = doc.data();
+        const [r] = await pool.execute(
+            `INSERT INTO users (firebase_uid, nombre, correo, rol, ciudad, telefono, direccion, genero)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE rol = VALUES(rol)`,
+            [
+                doc.id,
+                u.nombre || '',
+                u.correo || (doc.id + '@sync.local'),
+                u.rol || 'Donante',
+                u.ciudad || '',
+                u.telefono || '',
+                u.direccion || '',
+                u.genero || ''
+            ]
+        );
+        if (r.affectedRows > 0) n += r.affectedRows;
+    }
+
     // Campañas
     const snapC = await fs.collection('campaigns').get();
     for (const doc of snapC.docs) {
         const c = doc.data();
         await ensureUser(c.creadoPor);
-        const [r] = await conn.execute(
+        const [r] = await pool.execute(
             `INSERT IGNORE INTO campaigns (id,titulo,descripcion,fecha_inicio,fecha_fin,estado,imagen_url,creado_por)
              VALUES (?,?,?,?,?,?,?,?)`,
             [doc.id, c.titulo, c.descripcion || '', c.fechaInicio, c.fechaFin, c.estado || 'Activa', c.imagenUrl || null, c.creadoPor || null]
@@ -92,7 +108,7 @@ async function reconcileFromFirebase() {
         await ensureUser(d.uid);
         await ensureCampaign(campaignRef, d.campaignTitulo);
 
-        const [r] = await conn.execute(
+        const [r] = await pool.execute(
             `INSERT IGNORE INTO donations (id,user_id,campaign_id,nombre_juguete,descripcion,condicion,foto_url,estado_trazabilidad,motivo_rechazo,material_tipo,co2_ahorrado_kg,fecha_registro)
              VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
             [doc.id, d.uid, campaignRef, d.nombre, d.descripcion || '', d.estado || 'Buen Estado',
@@ -102,7 +118,7 @@ async function reconcileFromFirebase() {
         if (r.affectedRows > 0 && Array.isArray(d.historialEstados)) {
             for (const h of d.historialEstados) {
                 await ensureUser(h.cambiadoPor);
-                await conn.execute(
+                await pool.execute(
                     'INSERT IGNORE INTO donation_history (donation_id, estado, cambiado_por, fecha_cambio) VALUES (?,?,?,?)',
                     [doc.id, h.estado, h.cambiadoPor || null, aDateTime(h.fecha)]
                 );
@@ -116,7 +132,7 @@ async function reconcileFromFirebase() {
     for (const doc of snapP.docs) {
         const p = doc.data();
         await ensureUser(p.creadoPor);
-        const [r] = await conn.execute(
+        const [r] = await pool.execute(
             `INSERT IGNORE INTO delivery_points (id,nombre,direccion,horario,dias_atencion,hora_inicio,hora_fin,latitud,longitud,activo,creado_por)
              VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
             [doc.id, p.nombre, p.direccion, p.horario || '', (p.dias || []).join(','),
@@ -131,7 +147,7 @@ async function reconcileFromFirebase() {
         const e = doc.data();
         await ensureUser(e.creadoPor);
         await ensureCampaign(e.campaignId, e.campaignTitulo);
-        const [r] = await conn.execute(
+        const [r] = await pool.execute(
             `INSERT IGNORE INTO pickup_events (id,campaign_id,nombre,lugar,direccion,fecha,hora,latitud,longitud,activo,creado_por)
              VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
             [doc.id, e.campaignId, e.nombre, e.lugar || '', e.direccion || '', e.fecha, e.hora,
@@ -146,7 +162,7 @@ async function reconcileFromFirebase() {
         const g = doc.data();
         await ensureUser(g.subidoPor);
         await ensureCampaign(g.campaignId, g.campaignTitulo);
-        const [r] = await conn.execute(
+        const [r] = await pool.execute(
             'INSERT IGNORE INTO campaign_gallery (id,campaign_id,foto_url,descripcion,subido_por,fecha_subida) VALUES (?,?,?,?,?,?)',
             [doc.id, g.campaignId, g.fotoUrl, g.descripcion || '', g.subidoPor || null, aDateTime(g.fechaSubida)]
         );
@@ -158,14 +174,13 @@ async function reconcileFromFirebase() {
     for (const doc of snapN.docs) {
         const x = doc.data();
         await ensureUser(x.uidDestinatario);
-        const [r] = await conn.execute(
+        const [r] = await pool.execute(
             'INSERT IGNORE INTO notifications (id,user_id,titulo,mensaje,donation_id,tipo,leida,fecha_creacion) VALUES (?,?,?,?,?,?,?,?)',
             [doc.id, x.uidDestinatario, x.titulo, x.mensaje, x.donacionId || null, x.tipo || 'general', !!x.leida, aDateTime(x.fechaCreacion)]
         );
         n += r.affectedRows;
     }
 
-    await conn.end();
     console.log(`✅ Reconciliación completada: ${n} registros integrados a MySQL`);
     return n;
 }
