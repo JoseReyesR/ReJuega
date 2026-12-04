@@ -46,3 +46,20 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+
+# --- Dependencias Node en CUALQUIER carpeta del repo ---
+node_modules/
+
+# --- Pruebas de reglas Firestore (emulador local) ---
+firestore-tests/node_modules/
+firestore-tests/.firebase/
+firestore-tests/*.log
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# --- Artefactos de build de pruebas ---
+*.apk.aab.tmp
+build/
+.dart_tool/

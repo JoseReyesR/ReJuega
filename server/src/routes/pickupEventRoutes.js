@@ -8,5 +8,6 @@ router.get('/:id', PickupEventController.getById);
 router.post('/', PickupEventController.create);
 router.put('/:id', PickupEventController.update);
 router.put('/:id/toggle', PickupEventController.toggleActivo);
+router.delete('/:id', PickupEventController.delete);
 
 module.exports = router;

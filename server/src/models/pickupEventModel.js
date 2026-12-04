@@ -56,6 +56,11 @@ const PickupEventModel = {
             [activo, id]
         );
         return result.affectedRows;
+    },
+
+    delete: async (id) => {
+        const [result] = await db.execute('DELETE FROM pickup_events WHERE id = ?', [id]);
+        return result.affectedRows;
     }
 };
 

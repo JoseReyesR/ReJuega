@@ -130,6 +130,31 @@ const DeliveryPointController = {
                 details: error.message
             });
         }
+    },
+
+    delete: async (req, res) => {
+        try {
+            const { id } = req.params;
+            const affected = await DeliveryPointModel.delete(id);
+
+            if (affected === 0) {
+                return res.status(404).json({
+                    success: false,
+                    error: 'Punto de entrega no encontrado'
+                });
+            }
+
+            res.status(200).json({
+                success: true,
+                message: 'Punto de entrega eliminado exitosamente'
+            });
+        } catch (error) {
+            res.status(500).json({
+                success: false,
+                error: 'Error al eliminar punto de entrega',
+                details: error.message
+            });
+        }
     }
 };
 
