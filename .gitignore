@@ -22,3 +22,7 @@ server/*.log
 firebase-service-account.json
 server/firebase-service-account.json
 **/firebase-service-account.json
+
+/build/
+*.apk
+*.aab
