@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Informe Tecnico de Arquitectura - ReJuega</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+  <style type="text/css">:root { --acento: #1565C0; --borde: #d0d7de; --fondo-codigo: #f6f8fa; }html { font-size: 15px; }body {font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;line-height: 1.6; color: #24292f; max-width: 900px;margin: 0 auto; padding: 32px 40px 64px;}h1, h2, h3, h4 { color: var(--acento); line-height: 1.25; }h1 { border-bottom: 3px solid var(--acento); padding-bottom: .3em; }h2 { border-bottom: 1px solid var(--borde); padding-bottom: .2em; margin-top: 2em; }a { color: var(--acento); text-decoration: none; }a:hover { text-decoration: underline; }table { border-collapse: collapse; width: 100%; margin: 1em 0; font-size: .92rem; }th, td { border: 1px solid var(--borde); padding: 6px 10px; text-align: left; vertical-align: top; }th { background: #f0f4f9; }tr:nth-child(even) td { background: #fafbfc; }pre {background: var(--fondo-codigo); border: 1px solid var(--borde);border-radius: 6px; padding: 14px 16px; overflow-x: auto;white-space: pre-wrap; word-wrap: break-word; font-size: .85rem; line-height: 1.45;}code { font-family: "Cascadia Code", Consolas, "Courier New", monospace; }:not(pre) > code { background: var(--fondo-codigo); padding: 2px 5px; border-radius: 4px; font-size: .88em; }blockquote {border-left: 4px solid var(--acento); background: #f0f6ff;margin: 1em 0; padding: .5em 1em; color: #0d2b4e;}hr { border: none; border-top: 1px solid var(--borde); margin: 2em 0; }#TOC { background: #f8fafc; border: 1px solid var(--borde); border-radius: 6px; padding: 8px 20px; }#TOC ul { list-style: none; padding-left: 1em; }@media print {body { max-width: none; padding: 0; font-size: 12px; }h1, h2 { page-break-after: avoid; }pre, table, blockquote { page-break-inside: avoid; }a { color: #000; }}</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Informe Tecnico de Arquitectura - ReJuega</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#informe-técnico-de-arquitectura-rejuega" id="toc-informe-técnico-de-arquitectura-rejuega">📱 Informe Técnico de
+Arquitectura — <strong>ReJuega</strong></a>
+<ul>
+<li><a href="#índice" id="toc-índice">📋 Índice</a></li>
+<li><a href="#resumen-ejecutivo" id="toc-resumen-ejecutivo">1. Resumen
+ejecutivo</a></li>
+<li><a href="#visión-del-producto-y-dominio" id="toc-visión-del-producto-y-dominio">2. Visión del producto y
+dominio</a></li>
+<li><a href="#arquitectura-general" id="toc-arquitectura-general">3.
+Arquitectura general</a></li>
+<li><a href="#stack-tecnológico" id="toc-stack-tecnológico">4. Stack
+tecnológico</a></li>
+<li><a href="#componente-1-servidor-node.js" id="toc-componente-1-servidor-node.js">5. Componente 1 — Servidor
+Node.js</a></li>
+<li><a href="#componente-2-app-android-en-kotlin-compose" id="toc-componente-2-app-android-en-kotlin-compose">6. Componente 2 —
+App Android en Kotlin (Compose)</a></li>
+<li><a href="#componente-3-app-flutter-versión-estable" id="toc-componente-3-app-flutter-versión-estable">7. Componente 3 — App
+Flutter (versión estable)</a></li>
+<li><a href="#modelo-de-datos" id="toc-modelo-de-datos">8. Modelo de
+datos</a></li>
+<li><a href="#seguridad" id="toc-seguridad">9. Seguridad</a></li>
+<li><a href="#estrategia-de-sincronización-y-respaldo" id="toc-estrategia-de-sincronización-y-respaldo">10. Estrategia de
+sincronización y respaldo</a></li>
+<li><a href="#calidad-y-pruebas-qa" id="toc-calidad-y-pruebas-qa">11.
+Calidad y pruebas (QA)</a></li>
+<li><a href="#despliegue-en-la-nube" id="toc-despliegue-en-la-nube">12.
+Despliegue en la nube</a></li>
+<li><a href="#métricas-globales-del-repositorio" id="toc-métricas-globales-del-repositorio">13. Métricas globales del
+repositorio</a></li>
+<li><a href="#hallazgos-deuda-técnica-y-recomendaciones" id="toc-hallazgos-deuda-técnica-y-recomendaciones">14. Hallazgos, deuda
+técnica y recomendaciones</a></li>
+<li><a href="#conclusiones" id="toc-conclusiones">15.
+Conclusiones</a></li>
+<li><a href="#glosario" id="toc-glosario">16. Glosario</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="informe-técnico-de-arquitectura-rejuega">📱 Informe Técnico de
+Arquitectura — <strong>ReJuega</strong></h1>
+<blockquote>
+<p><strong>Plataforma de Donación y Trazabilidad de Juguetes</strong>
+Análisis de software de extremo a extremo (Backend + App Kotlin + App
+Flutter)</p>
+</blockquote>
+<hr />
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Documento</strong></td>
+<td>Informe Técnico de Arquitectura y Código</td>
+</tr>
+<tr>
+<td><strong>Proyecto</strong></td>
+<td>ReJuega</td>
+</tr>
+<tr>
+<td><strong>Repositorio</strong></td>
+<td><code>github.com/JoseReyesR/ReJuega</code></td>
+</tr>
+<tr>
+<td><strong>Rama analizada</strong></td>
+<td><code>DespliegueApp</code></td>
+</tr>
+<tr>
+<td><strong>Commit</strong></td>
+<td><code>4aa21ea</code></td>
+</tr>
+<tr>
+<td><strong>Elaborado por</strong></td>
+<td>Ingeniería de Software — Especialista en Aplicaciones Móviles</td>
+</tr>
+<tr>
+<td><strong>Fecha</strong></td>
+<td>12/05/2026</td>
+</tr>
+<tr>
+<td><strong>Versión del software</strong></td>
+<td>App Flutter <code>1.0.0+1</code> (congelada en tag
+<code>v1.0-dev</code>)</td>
+</tr>
+<tr>
+<td><strong>Alcance</strong></td>
+<td>Servidor Node.js · App Android Kotlin/Compose · App Flutter ·
+Infraestructura cloud</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="índice">📋 Índice</h2>
+<ol type="1">
+<li><a href="#1-resumen-ejecutivo">Resumen ejecutivo</a></li>
+<li><a href="#2-visión-del-producto-y-dominio">Visión del producto y
+dominio</a></li>
+<li><a href="#3-arquitectura-general">Arquitectura general</a></li>
+<li><a href="#4-stack-tecnológico">Stack tecnológico</a></li>
+<li><a href="#5-componente-1--servidor-nodejs">Componente 1 — Servidor
+Node.js (con fragmentos de código)</a></li>
+<li><a href="#6-componente-2--app-android-en-kotlin-compose">Componente
+2 — App Android en Kotlin (con fragmentos de código)</a></li>
+<li><a href="#7-componente-3--app-flutter-versión-estable">Componente 3
+— App Flutter (versión estable, con fragmentos de código)</a></li>
+<li><a href="#8-modelo-de-datos">Modelo de datos</a></li>
+<li><a href="#9-seguridad">Seguridad</a></li>
+<li><a href="#10-estrategia-de-sincronización-y-respaldo">Estrategia de
+sincronización y respaldo</a></li>
+<li><a href="#11-calidad-y-pruebas-qa">Calidad y pruebas (QA)</a></li>
+<li><a href="#12-despliegue-en-la-nube">Despliegue en la nube</a></li>
+<li><a href="#13-métricas-globales-del-repositorio">Métricas globales
+del repositorio</a></li>
+<li><a href="#14-hallazgos-deuda-técnica-y-recomendaciones">Hallazgos,
+deuda técnica y recomendaciones</a></li>
+<li><a href="#15-conclusiones">Conclusiones</a></li>
+<li><a href="#16-glosario">Glosario</a></li>
+</ol>
+<hr />
+<h2 id="resumen-ejecutivo">1. Resumen ejecutivo</h2>
+<p><strong>ReJuega</strong> es una plataforma móvil para la
+<strong>gestión trazable de donaciones de juguetes usados</strong>.
+Conecta donantes con beneficiarios mediante campañas organizadas, puntos
+de recojo físicos y eventos de recolección. El sistema garantiza la
+trazabilidad completa de cada donación, el cálculo del impacto ambiental
+(kg de CO₂ ahorrados) y la generación de reportes ejecutivos en PDF.</p>
+<p>El sistema se compone de <strong>un backend y dos clientes móviles
+que conviven en el repositorio</strong>:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Tecnología</th>
+<th>Rol</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Servidor</strong></td>
+<td>Node.js + Express + MySQL/TiDB</td>
+<td>API REST (40+ endpoints) compartida</td>
+<td>✅ Desplegado en Render</td>
+</tr>
+<tr>
+<td><strong>App Kotlin</strong></td>
+<td>Android + Jetpack Compose + Room</td>
+<td>App nativa original (MVVM)</td>
+<td>Desarrollo estable</td>
+</tr>
+<tr>
+<td><strong>App Flutter</strong></td>
+<td>Flutter + Riverpod + go_router</td>
+<td><strong>Migración = versión de despliegue</strong></td>
+<td>✅ Congelada en <code>v1.0-dev</code></td>
+</tr>
+<tr>
+<td><strong>Respaldo</strong></td>
+<td>Firebase Firestore</td>
+<td>Fuente secundaria + puente de reconciliación</td>
+<td>Operativo</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Estado global:</strong> el desarrollo está <strong>congelado
+en <code>v1.0-dev</code> con ~76 pruebas en verde (T1–T4, T6)</strong> y
+el despliegue está <strong>operativo</strong> (Render + TiDB Cloud +
+UptimeRobot, con coste cero). La <strong>app Flutter es la versión de
+despliegue</strong> en la rama <code>DespliegueApp</code>.</p>
+<hr />
+<h2 id="visión-del-producto-y-dominio">2. Visión del producto y
+dominio</h2>
+<p><strong>Propósito:</strong> gestionar el ciclo de vida completo de la
+donación de juguetes con trazabilidad verificable.</p>
+<h3 id="flujo-de-negocio-central">2.1 Flujo de negocio central</h3>
+<pre><code>Donante registra juguete (foto → Cloudinary)
+        │
+        ▼
+[Pendiente] ──avanza trazabilidad──► [Aprobado] ──► [Entregado]
+        │
+        └──(rechazo)──► [Rechazado]
+        Cada cambio queda registrado en donation_history (inmutable)
+        │
+        ▼
+Cálculo de impacto ambiental (kg CO₂) + Reportes PDF</code></pre>
+<h3 id="modelo-de-roles-3-niveles">2.2 Modelo de roles (3 niveles)</h3>
+<table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 27%" />
+<col style="width: 27%" />
+<col style="width: 27%" />
+</colgroup>
+<thead>
+<tr>
+<th>Capacidad</th>
+<th style="text-align: center;">Donante</th>
+<th style="text-align: center;">Gestor</th>
+<th style="text-align: center;">Administrador</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ver campañas y donar juguetes</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td>Menú donante (mis donaciones, huella, mapa, impacto)</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">❌</td>
+<td style="text-align: center;">❌</td>
+</tr>
+<tr>
+<td>Panel de gestión (campañas, donaciones, puntos, eventos, galería,
+reportes)</td>
+<td style="text-align: center;">❌</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td>Ver lista de usuarios</td>
+<td style="text-align: center;">❌</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td>Cambiar el rol de un usuario</td>
+<td style="text-align: center;">❌</td>
+<td style="text-align: center;">❌</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td>Reporte “Usuarios y Roles”</td>
+<td style="text-align: center;">❌</td>
+<td style="text-align: center;">❌</td>
+<td style="text-align: center;">✅</td>
+</tr>
+<tr>
+<td>Pruebas del Servidor (menú)</td>
+<td style="text-align: center;">❌</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+</tr>
+</tbody>
+</table>
+<h3 id="funcionalidades-clave-por-rol">2.3 Funcionalidades clave por
+rol</h3>
+<p><strong>Donante:</strong> registro de donaciones con foto,
+trazabilidad de 5 estados, huella ecológica, mapa interactivo de puntos,
+notificaciones push, historial personal.</p>
+<p><strong>Gestor/Admin:</strong> CRUD de campañas, revisión y avance de
+trazabilidad, gestión de puntos fijos y eventos, galería de evidencias,
+cambio de roles (solo admin), 7 reportes con exportación a PDF.</p>
+<hr />
+<h2 id="arquitectura-general">3. Arquitectura general</h2>
+<pre><code>                    ┌──────────────────────────────────┐
+                    │          USUARIOS FINALES        │
+                    │    (APK release instalado)       │
+                    └────────────────┬─────────────────┘
+                                     │ HTTPS
+                    ┌────────────────▼─────────────────┐
+                    │        APP FLUTTER (release)     │
+                    │  Pantallas → Riverpod →          │
+                    │  Repositorios → NodeApi (Dio)    │
+                    └───────┬───────────────┬──────────┘
+                            │ HTTPS         │ HTTPS (fallback)
+            ┌───────────────▼───┐     ┌─────▼───────────────┐
+            │   Render.com      │     │  Firebase           │
+            │   (Node.js API)   │     │  Auth / Firestore   │
+            │        │          │     │  / FCM              │
+            │        ▼          │     └─────────────────────┘
+            │   TiDB Cloud      │
+            │   (MySQL 8)       │     ┌─────────────────────┐
+            └────────┬──────────┘     │  Servicios externos │
+                     │ firebase-admin   │  Cloudinary (img)   │
+                     └────► Firestore  │  Nominatim / OSM    │
+                                      │  UptimeRobot        │
+                                      └─────────────────────┘</code></pre>
+<h3 id="patrón-de-acceso-a-datos-decisión-de-diseño-clave">3.1 Patrón de
+acceso a datos (decisión de diseño clave)</h3>
+<ul>
+<li><strong>Lectura:</strong> App → API Node → MySQL (TiDB). Si falla →
+<strong>Firestore (respaldo)</strong>. Si ambos fallan → banner “Sin
+conexión”.</li>
+<li><strong>Escritura:</strong> App → API Node → MySQL + copia
+<em>best-effort</em> a Firestore (logs <code>✅ OK</code> /
+<code>❌ FAIL</code>).</li>
+<li><strong>Auto-reconciliación:</strong> al arrancar el servidor, un
+job idempotente (<code>INSERT IGNORE</code>) integra lo que quedó en
+Firestore durante caídas (Firestore → MySQL). <strong>Solo agrega, nunca
+actualiza</strong> (decisión intencional para evitar sobrescrituras
+accidentales).</li>
+</ul>
+<blockquote>
+<p><strong>Por qué importa (visión de ingeniería móvil):</strong>
+MySQL/TiDB es la <em>fuente de verdad</em> y Firestore actúa como un
+<em>respaldo tolerante a fallos</em>. Esto permite que la app siga
+siendo útil (junto con el caché local de Room en Kotlin) incluso si el
+backend esté caído, y que al recuperarse los datos se reconverjan sin
+duplicar registros.</p>
+</blockquote>
+<h3 id="por-qué-dos-clientes">3.2 Por qué dos clientes</h3>
+<p>El proyecto nació como app <strong>nativa Android (Kotlin +
+Compose)</strong> y luego se <strong>migró a Flutter</strong> para
+obtener: una sola base de código multiplataforma (Android + Web),
+rendimiento de UI declarativa consistente y menor coste de mantenimiento
+futuro. La versión Flutter es la <strong>versión de despliegue</strong>
+(rama <code>DespliegueApp</code>).</p>
+<hr />
+<h2 id="stack-tecnológico">4. Stack tecnológico</h2>
+<h3 id="frontend-flutter-versión-estable">4.1 Frontend Flutter (versión
+estable)</h3>
+<ul>
+<li><strong>Framework:</strong> Flutter 3.x + Dart 3.x (SDK
+<code>^3.14.0</code>)</li>
+<li><strong>Estado:</strong> Riverpod 2/3
+(<code>flutter_riverpod</code>) con codegen</li>
+<li><strong>Navegación:</strong> <code>go_router</code> (URLs
+declarativas + guards de sesión)</li>
+<li><strong>HTTP:</strong> <code>dio</code> (cliente con timeouts
+configurables)</li>
+<li><strong>Firebase:</strong> <code>firebase_core</code>,
+<code>firebase_auth</code>, <code>cloud_firestore</code>,
+<code>firebase_messaging</code></li>
+<li><strong>Mapas:</strong> <code>flutter_map</code> +
+<code>latlong2</code> (OpenStreetMap, sin API key)</li>
+<li><strong>Imágenes:</strong> <code>image_picker</code>,
+<code>cached_network_image</code></li>
+<li><strong>PDF:</strong> <code>pdf</code> + <code>printing</code>
+(generación nativa, sin backend)</li>
+<li><strong>Gráficas:</strong> <code>fl_chart</code> ·
+<strong>Geo:</strong> <code>geolocator</code> +
+<code>geocoding</code></li>
+</ul>
+<h3 id="app-android-kotlin">4.2 App Android Kotlin</h3>
+<ul>
+<li>Kotlin + Jetpack Compose (Material 3) · AGP 9.4.1 · Kotlin
+2.2.10</li>
+<li><strong>Room</strong> (persistencia local / caché offline) ·
+<strong>Retrofit + Gson + OkHttp</strong></li>
+<li><strong>Firebase</strong> (Auth, Firestore, Messaging) ·
+<strong>Coil</strong> · <strong>osmdroid</strong> (mapa sin API
+key)</li>
+</ul>
+<h3 id="backend">4.3 Backend</h3>
+<ul>
+<li><strong>Runtime:</strong> Node.js v18+ (probado en v24.16.0)</li>
+<li><strong>Framework:</strong> Express (<code>^5.3.0</code>)</li>
+<li><strong>BD:</strong> MySQL 8.0 (local) / TiDB Cloud Serverless
+(nube) vía <code>mysql2/promise</code> con SSL</li>
+<li><strong>Firebase Admin:</strong> <code>firebase-admin</code> (API
+modular v14+)</li>
+<li><strong>Otros:</strong> <code>cors</code>, <code>dotenv</code>,
+<code>uuid</code>, <code>nodemon</code> (dev)</li>
+</ul>
+<h3 id="infraestructura">4.4 Infraestructura</h3>
+<ul>
+<li><strong>API:</strong> Render.com (plan free, HTTPS automático)</li>
+<li><strong>BD gestionada:</strong> TiDB Cloud Serverless (5 GB gratis,
+protocolo MySQL 8)</li>
+<li><strong>Monitoreo:</strong> UptimeRobot (ping cada 5 min → evita
+cold-start)</li>
+<li><strong>Imágenes:</strong> Cloudinary · <strong>Mapas:</strong>
+OpenStreetMap + Nominatim · <strong>Push:</strong> FCM</li>
+</ul>
+<hr />
+<h2 id="componente-1-servidor-node.js">5. Componente 1 — Servidor
+Node.js</h2>
+<h3 id="estructura">5.1 Estructura</h3>
+<pre><code>server/
+├── server.js            # Entrada: CORS, /api/health, registro de rutas, auto-reconciliación
+├── db.js                # Pool MySQL + inicialización defensiva de Firebase Admin
+├── src/
+│   ├── routes/          # 8 archivos de rutas REST
+│   ├── controllers/     # 8 controladores (lógica de negocio + códigos HTTP)
+│   └── models/          # 8 modelos (consultas SQL)
+├── scripts/             # seed-to-firebase.js · sync-from-firebase.js · test-cloud-db.js
+└── database/rejuega_schema.sql   # 9 tablas + datos semilla</code></pre>
+<h3 id="inicialización-defensiva-de-credenciales-firebase-db.js">5.2
+Inicialización defensiva de credenciales Firebase
+(<code>db.js</code>)</h3>
+<p><strong>Qué hace:</strong> carga la credencial de servicio de
+Firebase priorizando variables de entorno (para cloud) y cayendo a un
+archivo local (para desarrollo). Además configura SSL robusto para
+TiDB.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">// 1. SSL robusto para BD gestionada (TiDB Cloud / PlanetScale)</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> useSSL <span class="op">=</span> <span class="bu">process</span><span class="op">.</span><span class="at">env</span><span class="op">.</span><span class="at">DB_SSL</span> <span class="op">===</span> <span class="st">&#39;true&#39;</span> <span class="op">||</span> <span class="bu">process</span><span class="op">.</span><span class="at">env</span><span class="op">.</span><span class="at">DB_SSL</span> <span class="op">===</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> sslOptions <span class="op">=</span> useSSL <span class="op">?</span> {</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">ssl</span><span class="op">:</span> { <span class="dt">minVersion</span><span class="op">:</span> <span class="st">&#39;TLSv1.2&#39;</span><span class="op">,</span> <span class="dt">rejectUnauthorized</span><span class="op">:</span> <span class="kw">true</span> }</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>} <span class="op">:</span> {}<span class="op">;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="co">// 2. Pool de conexiones MySQL</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> pool <span class="op">=</span> mysql<span class="op">.</span><span class="fu">createPool</span>({</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">host</span><span class="op">:</span> <span class="bu">process</span><span class="op">.</span><span class="at">env</span><span class="op">.</span><span class="at">DB_HOST</span> <span class="op">||</span> <span class="st">&#39;localhost&#39;</span><span class="op">,</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">port</span><span class="op">:</span> <span class="pp">parseInt</span>(<span class="bu">process</span><span class="op">.</span><span class="at">env</span><span class="op">.</span><span class="at">DB_PORT</span>) <span class="op">||</span> <span class="dv">3306</span><span class="op">,</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">user</span><span class="op">:</span> <span class="bu">process</span><span class="op">.</span><span class="at">env</span><span class="op">.</span><span class="at">DB_USER</span> <span class="op">||</span> <span class="st">&#39;root&#39;</span><span class="op">,</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">password</span><span class="op">:</span> <span class="bu">process</span><span class="op">.</span><span class="at">env</span><span class="op">.</span><span class="at">DB_PASSWORD</span> <span class="op">||</span> <span class="st">&#39;&#39;</span><span class="op">,</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">database</span><span class="op">:</span> <span class="bu">process</span><span class="op">.</span><span class="at">env</span><span class="op">.</span><span class="at">DB_NAME</span> <span class="op">||</span> <span class="st">&#39;rejuega_db&#39;</span><span class="op">,</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">connectionLimit</span><span class="op">:</span> <span class="dv">10</span><span class="op">,</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">decimalNumbers</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span>sslOptions          <span class="co">// se esparce solo si aplica</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="co">// 3. Carga defensiva de credenciales Firebase (Base64 env → JSON env → archivo local)</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> serviceAccount <span class="op">=</span> <span class="kw">null</span><span class="op">;</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="bu">process</span><span class="op">.</span><span class="at">env</span><span class="op">.</span><span class="at">FIREBASE_SERVICE_ACCOUNT_B64</span>) {</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> json <span class="op">=</span> <span class="bu">Buffer</span><span class="op">.</span><span class="fu">from</span>(<span class="bu">process</span><span class="op">.</span><span class="at">env</span><span class="op">.</span><span class="at">FIREBASE_SERVICE_ACCOUNT_B64</span><span class="op">,</span> <span class="st">&#39;base64&#39;</span>)<span class="op">.</span><span class="fu">toString</span>(<span class="st">&#39;utf8&#39;</span>)<span class="op">;</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    serviceAccount <span class="op">=</span> <span class="bu">JSON</span><span class="op">.</span><span class="fu">parse</span>(json)<span class="op">;</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> <span class="cf">if</span> (<span class="bu">process</span><span class="op">.</span><span class="at">env</span><span class="op">.</span><span class="at">FIREBASE_SERVICE_ACCOUNT_JSON</span>) {</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    serviceAccount <span class="op">=</span> <span class="bu">JSON</span><span class="op">.</span><span class="fu">parse</span>(<span class="bu">process</span><span class="op">.</span><span class="at">env</span><span class="op">.</span><span class="at">FIREBASE_SERVICE_ACCOUNT_JSON</span>)<span class="op">;</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    serviceAccount <span class="op">=</span> <span class="pp">require</span>(<span class="st">&#39;./firebase-service-account.json&#39;</span>)<span class="op">;</span>  <span class="co">// dev local</span></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p><strong>Explicación:</strong> el patrón “ENV Base64 → ENV JSON →
+archivo” permite desplegar en la nube <strong>sin subir secretos al
+repo</strong> (Render inyecta
+<code>FIREBASE_SERVICE_ACCOUNT_B64</code>), mientras un desarrollador
+local usa el <code>.json</code> ignorado por Git. El
+<code>connectionLimit: 10</code> evita agotar conexiones en TiDB
+Serverless.</p>
+<h3 id="servidor-express-auto-reconciliación-server.js">5.3 Servidor
+Express + auto-reconciliación (<code>server.js</code>)</h3>
+<p><strong>Qué hace:</strong> levanta el servidor en
+<code>0.0.0.0</code>, expone el health-check para UptimeRobot y, 2.5 s
+después de arrancar, dispara la reconciliación Firestore → MySQL.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> app <span class="op">=</span> <span class="fu">express</span>()<span class="op">;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> PORT <span class="op">=</span> <span class="bu">process</span><span class="op">.</span><span class="at">env</span><span class="op">.</span><span class="at">PORT</span> <span class="op">||</span> <span class="dv">3000</span><span class="op">;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">// CORS permisivo (origen dinámico) para emulador, celular y Flutter Web</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>app<span class="op">.</span><span class="fu">use</span>(<span class="fu">cors</span>({</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">origin</span><span class="op">:</span> (origin<span class="op">,</span> callback) <span class="kw">=&gt;</span> <span class="fu">callback</span>(<span class="kw">null</span><span class="op">,</span> <span class="kw">true</span>)<span class="op">,</span>   <span class="co">// ⚠️ acepta cualquier origen</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">methods</span><span class="op">:</span> [<span class="st">&#39;GET&#39;</span><span class="op">,</span> <span class="st">&#39;POST&#39;</span><span class="op">,</span> <span class="st">&#39;PUT&#39;</span><span class="op">,</span> <span class="st">&#39;DELETE&#39;</span><span class="op">,</span> <span class="st">&#39;OPTIONS&#39;</span>]<span class="op">,</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">allowedHeaders</span><span class="op">:</span> [<span class="st">&#39;Content-Type&#39;</span><span class="op">,</span> <span class="st">&#39;Authorization&#39;</span>]<span class="op">,</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">credentials</span><span class="op">:</span> <span class="kw">true</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>}))<span class="op">;</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>app<span class="op">.</span><span class="fu">use</span>(express<span class="op">.</span><span class="fu">json</span>())<span class="op">;</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="co">// Health check: usado por UptimeRobot para mantener despierto el plan free</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>app<span class="op">.</span><span class="fu">get</span>(<span class="st">&#39;/api/health&#39;</span><span class="op">,</span> <span class="kw">async</span> (req<span class="op">,</span> res) <span class="kw">=&gt;</span> {</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span> {</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">await</span> pool<span class="op">.</span><span class="fu">query</span>(<span class="st">&#39;SELECT 1&#39;</span>)<span class="op">;</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>        res<span class="op">.</span><span class="fu">json</span>({ <span class="dt">ok</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">db</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">uptime</span><span class="op">:</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">round</span>(<span class="bu">process</span><span class="op">.</span><span class="fu">uptime</span>()) })<span class="op">;</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    } <span class="cf">catch</span> (e) {</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>        res<span class="op">.</span><span class="fu">status</span>(<span class="dv">500</span>)<span class="op">.</span><span class="fu">json</span>({ <span class="dt">ok</span><span class="op">:</span> <span class="kw">false</span><span class="op">,</span> <span class="dt">db</span><span class="op">:</span> <span class="kw">false</span><span class="op">,</span> <span class="dt">error</span><span class="op">:</span> e<span class="op">.</span><span class="at">message</span> })<span class="op">;</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>app<span class="op">.</span><span class="fu">listen</span>(PORT<span class="op">,</span> <span class="st">&#39;0.0.0.0&#39;</span><span class="op">,</span> () <span class="kw">=&gt;</span> {           <span class="co">// 0.0.0.0 permite celulares en la LAN</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    <span class="bu">console</span><span class="op">.</span><span class="fu">log</span>(<span class="vs">`🚀 Servidor corriendo en puerto </span><span class="sc">${</span>PORT<span class="sc">}</span><span class="vs">`</span>)<span class="op">;</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Auto-reconciliación Firestore → MySQL (idempotente, no bloquea el arranque)</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    <span class="pp">setTimeout</span>(() <span class="kw">=&gt;</span> {</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>        <span class="fu">reconcileFromFirebase</span>()</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>            <span class="op">.</span><span class="fu">then</span>(n <span class="kw">=&gt;</span> <span class="bu">console</span><span class="op">.</span><span class="fu">log</span>(<span class="vs">`✅ Auto-reconciliación completada: </span><span class="sc">${</span>n<span class="sc">}</span><span class="vs"> registros`</span>))</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>            <span class="op">.</span><span class="fu">catch</span>(err <span class="kw">=&gt;</span> <span class="bu">console</span><span class="op">.</span><span class="fu">error</span>(<span class="st">&#39;⚠️ Auto-reconciliación falló (no crítico):&#39;</span><span class="op">,</span> err<span class="op">.</span><span class="at">message</span>))<span class="op">;</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>    }<span class="op">,</span> <span class="dv">2500</span>)<span class="op">;</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+<p><strong>Explicación:</strong> el <code>setTimeout</code> desacopla la
+reconciliación del arranque (el servidor responde de inmediato aunque la
+reconciliación tarde); los errores se capturan y <strong>no
+tumban</strong> el proceso. <em>(Ver Hallazgo H1 sobre el CORS
+abierto.)</em></p>
+<h3 id="cambio-de-rol-con-validación-de-privilegios-usercontroller.js">5.4
+Cambio de rol con validación de privilegios
+(<code>userController.js</code>)</h3>
+<p><strong>Qué hace:</strong> permite cambiar el rol de un usuario
+validando que quien lo solicita sea Administrador y evitando que un
+admin se degrade a sí mismo.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>updateRol<span class="op">:</span> <span class="kw">async</span> (req<span class="op">,</span> res) <span class="kw">=&gt;</span> {</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> { uid } <span class="op">=</span> req<span class="op">.</span><span class="at">params</span><span class="op">;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> { rol<span class="op">,</span> solicitanteUid } <span class="op">=</span> req<span class="op">.</span><span class="at">body</span><span class="op">;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> rolesValidos <span class="op">=</span> [<span class="st">&#39;Donante&#39;</span><span class="op">,</span> <span class="st">&#39;Gestor&#39;</span><span class="op">,</span> <span class="st">&#39;Administrador&#39;</span>]<span class="op">;</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span>rolesValidos<span class="op">.</span><span class="fu">includes</span>(rol))</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> res<span class="op">.</span><span class="fu">status</span>(<span class="dv">400</span>)<span class="op">.</span><span class="fu">json</span>({ <span class="dt">success</span><span class="op">:</span> <span class="kw">false</span><span class="op">,</span> <span class="dt">error</span><span class="op">:</span> <span class="st">&#39;Rol no válido&#39;</span> })<span class="op">;</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> solicitante <span class="op">=</span> <span class="cf">await</span> UserModel<span class="op">.</span><span class="fu">getByUid</span>(solicitanteUid)<span class="op">;</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span>solicitante <span class="op">||</span> solicitante<span class="op">.</span><span class="at">rol</span> <span class="op">!==</span> <span class="st">&#39;Administrador&#39;</span>)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> res<span class="op">.</span><span class="fu">status</span>(<span class="dv">403</span>)<span class="op">.</span><span class="fu">json</span>({ <span class="dt">success</span><span class="op">:</span> <span class="kw">false</span><span class="op">,</span> <span class="dt">error</span><span class="op">:</span> <span class="st">&#39;Solo un Administrador puede cambiar roles&#39;</span> })<span class="op">;</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (uid <span class="op">===</span> solicitanteUid <span class="op">&amp;&amp;</span> rol <span class="op">!==</span> <span class="st">&#39;Administrador&#39;</span>)</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> res<span class="op">.</span><span class="fu">status</span>(<span class="dv">400</span>)<span class="op">.</span><span class="fu">json</span>({ <span class="dt">success</span><span class="op">:</span> <span class="kw">false</span><span class="op">,</span> <span class="dt">error</span><span class="op">:</span> <span class="st">&#39;No puedes quitarte el rol de Administrador a ti mismo&#39;</span> })<span class="op">;</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">await</span> UserModel<span class="op">.</span><span class="fu">updateRol</span>(uid<span class="op">,</span> rol)<span class="op">;</span>                       <span class="co">// 1) MySQL</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">await</span> firestore<span class="op">.</span><span class="fu">collection</span>(<span class="st">&#39;users&#39;</span>)<span class="op">.</span><span class="fu">doc</span>(uid)<span class="op">.</span><span class="fu">update</span>({ rol })<span class="op">;</span> <span class="co">// 2) Firestore</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    res<span class="op">.</span><span class="fu">status</span>(<span class="dv">200</span>)<span class="op">.</span><span class="fu">json</span>({ <span class="dt">success</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">message</span><span class="op">:</span> <span class="vs">`Rol actualizado a </span><span class="sc">${</span>rol<span class="sc">}</span><span class="vs">`</span> })<span class="op">;</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p><strong>Explicación:</strong> la doble escritura (MySQL + Firestore)
+mantiene sincronizados la fuente primaria y el respaldo; si Firestore
+falla, no se rompe el request porque MySQL ya quedó actualizado.
+<em>(Ver Hallazgo H2: <code>solicitanteUid</code> llega del cliente y no
+está criptográficamente verificado.)</em></p>
+<h3 id="normalización-de-fechas-a-milisegundos-utc-donationcontroller.js">5.5
+Normalización de fechas a milisegundos UTC
+(<code>donationController.js</code>)</h3>
+<p><strong>Qué hace:</strong> convierte cualquier formato de fecha de
+MySQL a milisegundos UTC para evitar bugs de zona horaria entre el
+servidor y el cliente móvil.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">aMillis</span>(valor) {</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (valor <span class="op">==</span> <span class="kw">null</span>) <span class="cf">return</span> <span class="kw">null</span><span class="op">;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="kw">typeof</span> valor <span class="op">===</span> <span class="st">&#39;number&#39;</span>) <span class="cf">return</span> valor<span class="op">;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (valor <span class="kw">instanceof</span> <span class="bu">Date</span>) <span class="cf">return</span> valor<span class="op">.</span><span class="fu">getTime</span>()<span class="op">;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="kw">typeof</span> valor <span class="op">===</span> <span class="st">&#39;string&#39;</span>) {</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>        <span class="kw">const</span> iso <span class="op">=</span> valor<span class="op">.</span><span class="fu">replace</span>(<span class="st">&#39; &#39;</span><span class="op">,</span> <span class="st">&#39;T&#39;</span>)<span class="op">;</span>   <span class="co">// &quot;2026-01-05 10:00:00&quot; → ISO</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>        <span class="kw">const</span> t <span class="op">=</span> <span class="kw">new</span> <span class="bu">Date</span>(iso)<span class="op">.</span><span class="fu">getTime</span>()<span class="op">;</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="pp">isNaN</span>(t) <span class="op">?</span> <span class="kw">null</span> <span class="op">:</span> t<span class="op">;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">null</span><span class="op">;</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="co">// Uso: se aplica a fecha_registro antes de responder</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> data <span class="op">=</span> donations<span class="op">.</span><span class="fu">map</span>(d <span class="kw">=&gt;</span> ({ <span class="op">...</span>d<span class="op">,</span> <span class="dt">fecha_registro</span><span class="op">:</span> <span class="fu">aMillis</span>(d<span class="op">.</span><span class="at">fecha_registro</span>) }))<span class="op">;</span></span></code></pre></div>
+<p><strong>Explicación:</strong> enviar fechas como <strong>epoch
+(ms)</strong> elimina la ambigüedad de zonas horarias, un error clásico
+al conectar un backend SQL con apps móviles en distintas regiones.</p>
+<hr />
+<h2 id="componente-2-app-android-en-kotlin-compose">6. Componente 2 —
+App Android en Kotlin (Compose)</h2>
+<h3 id="arquitectura-y-estructura">6.1 Arquitectura y estructura</h3>
+<p><strong>Patrón:</strong> MVVM (Model-View-ViewModel) con
+<strong>inyección de dependencias manual</strong> mediante un contenedor
+(<code>AppContainer</code>) creado en la clase
+<code>Application</code>.</p>
+<pre><code>app/src/main/java/pe/rejuega/app/
+├── data/
+│   ├── local/       # Room (entidades + DAOs + ReJuegaDatabase)
+│   ├── remote/      # Firebase, Retrofit (NodeApiService), Cloudinary, DTOs
+│   └── repository/  # Repositorios (Firestore, Room, sync)
+├── di/              # AppContainer (contenedor de dependencias)
+├── domain/model/    # Modelos de dominio (Usuario, etc.)
+├── viewmodel/       # ~20 ViewModels (MVVM)
+├── ui/
+│   ├── screens/     # 22 pantallas Compose
+│   ├── components/  # Menú lateral, tarjetas
+│   └── navigation/  # AppNavigation + Routes
+├── utils/           # RefreshTrigger, fechas, imágenes, UiState
+└── service/         # Servicio FCM</code></pre>
+<table>
+<thead>
+<tr>
+<th>Métrica</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Archivos <code>.kt</code> (main)</td>
+<td>106</td>
+</tr>
+<tr>
+<td>Líneas de código</td>
+<td>~11,358</td>
+</tr>
+<tr>
+<td>Pantallas Compose</td>
+<td>22</td>
+</tr>
+<tr>
+<td>ViewModels</td>
+<td>~20</td>
+</tr>
+<tr>
+<td>minSdk / targetSdk</td>
+<td>24 / 37</td>
+</tr>
+</tbody>
+</table>
+<h3 id="contenedor-de-dependencias-rejuegaapp.kt">6.2 Contenedor de
+dependencias (<code>ReJuegaApp.kt</code>)</h3>
+<p><strong>Qué hace:</strong> inicializa Firebase, Room, y construye
+todos los repositorios UNA sola vez, inyectándolos en un
+<code>AppContainer</code> que el resto de la app consume.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode kotlin"><code class="sourceCode kotlin"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ReJuegaApp <span class="op">:</span> <span class="dt">Application</span><span class="op">()</span> <span class="op">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">lateinit</span> <span class="kw">var</span> <span class="va">container</span><span class="op">:</span> AppContainer</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">override</span> <span class="kw">fun</span> <span class="fu">onCreate</span><span class="op">()</span> <span class="op">{</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>        <span class="kw">super</span><span class="op">.</span>onCreate<span class="op">()</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>        <span class="co">// Configuración de osmdroid (mapas OpenStreetMap): User-Agent + caché de tiles</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>        org<span class="op">.</span>osmdroid<span class="op">.</span>config<span class="op">.</span>Configuration<span class="op">.</span>getInstance<span class="op">().</span>apply <span class="op">{</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>            userAgentValue <span class="op">=</span> packageName</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>            osmdroidBasePath <span class="op">=</span> File<span class="op">(</span>cacheDir<span class="op">,</span> <span class="st">&quot;osmdroid&quot;</span><span class="op">)</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>            osmdroidTileCache <span class="op">=</span> File<span class="op">(</span>File<span class="op">(</span>cacheDir<span class="op">,</span> <span class="st">&quot;osmdroid&quot;</span><span class="op">),</span> <span class="st">&quot;tiles&quot;</span><span class="op">)</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>        FirebaseApp<span class="op">.</span>initializeApp<span class="op">(</span><span class="kw">this</span><span class="op">)</span>                 <span class="co">// inicializa Firebase</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>        <span class="kw">val</span> <span class="va">database</span> <span class="op">=</span> ReJuegaDatabase<span class="op">.</span>getDatabase<span class="op">(</span><span class="kw">this</span><span class="op">)</span> <span class="co">// inicializa Room</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>        <span class="kw">val</span> <span class="va">campaignRepository</span> <span class="op">=</span> CampaignRepository<span class="op">(</span>database<span class="op">.</span>campaignDao<span class="op">())</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>        <span class="kw">val</span> <span class="va">authRepository</span> <span class="op">=</span> AuthRepository<span class="op">(</span>FirebaseAuth<span class="op">.</span>getInstance<span class="op">(),</span> FirebaseFirestore<span class="op">.</span>getInstance<span class="op">())</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>        <span class="kw">val</span> <span class="va">donationRepository</span> <span class="op">=</span> DonationRepository<span class="op">(</span>FirebaseFirestore<span class="op">.</span>getInstance<span class="op">(),</span> database<span class="op">.</span>jugueteDao<span class="op">())</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>        <span class="co">// ... más repositorios ...</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>        container <span class="op">=</span> AppContainer<span class="op">(</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>            campaignRepository <span class="op">=</span> campaignRepository<span class="op">,</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>            authRepository <span class="op">=</span> authRepository<span class="op">,</span></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>            donationRepository <span class="op">=</span> donationRepository<span class="op">,</span></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>            <span class="co">// ...</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>        <span class="op">)</span></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>Explicación:</strong> es el patrón clásico de <strong>Service
+Locator / DI manual</strong> en Android. Centraliza la creación de
+dependencias en el <code>Application</code> para que las pantallas no
+instancien repositorios directamente, facilitando testabilidad y
+evitando coste de reconstrucción.</p>
+<h3 id="base-de-datos-local-con-room-rejuegadatabase.kt">6.3 Base de
+datos local con Room (<code>ReJuegaDatabase.kt</code>)</h3>
+<p><strong>Qué hace:</strong> define la base SQLite local
+(offline-first) con sus entidades y DAOs, en modo singleton seguro para
+hilos.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode kotlin"><code class="sourceCode kotlin"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="at">@Database</span><span class="op">(</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    entities <span class="op">=</span> <span class="op">[</span>Campaign<span class="op">::</span><span class="kw">class</span>, Juguete<span class="op">:</span>:<span class="kw">class</span>, PuntoEntrega<span class="op">:</span>:<span class="kw">class</span>,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>                MaterialEco<span class="op">:</span>:<span class="kw">class</span>, PickupEvent<span class="op">:</span>:<span class="kw">class</span>],</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    version = 6,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    exportSchema = false</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="kw">abstract</span> <span class="kw">class</span> ReJuegaDatabase <span class="op">:</span> <span class="dt">RoomDatabase</span><span class="op">()</span> <span class="op">{</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">abstract</span> <span class="kw">fun</span> <span class="fu">campaignDao</span><span class="op">():</span> <span class="dt">CampaignDao</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">abstract</span> <span class="kw">fun</span> <span class="fu">jugueteDao</span><span class="op">():</span> <span class="dt">JugueteDao</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">abstract</span> <span class="kw">fun</span> <span class="fu">puntoEntregaDao</span><span class="op">():</span> <span class="dt">PuntoEntregaDao</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">abstract</span> <span class="kw">fun</span> <span class="fu">materialEcoDao</span><span class="op">():</span> <span class="dt">MaterialEcoDao</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">abstract</span> <span class="kw">fun</span> <span class="fu">pickupEventDao</span><span class="op">():</span> <span class="dt">PickupEventDao</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">companion</span> <span class="kw">object</span> <span class="op">{</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>        <span class="at">@Volatile</span> <span class="kw">private</span> <span class="kw">var</span> <span class="va">INSTANCE</span><span class="op">:</span> ReJuegaDatabase<span class="op">?</span> <span class="op">=</span> <span class="kw">null</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>        <span class="kw">fun</span> <span class="fu">getDatabase</span><span class="op">(</span><span class="va">context</span><span class="op">:</span> <span class="dt">Context</span><span class="op">):</span> <span class="dt">ReJuegaDatabase</span> <span class="op">=</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>            INSTANCE <span class="op">?:</span> synchronized<span class="op">(</span><span class="kw">this</span><span class="op">)</span> <span class="op">{</span>               <span class="co">// doble check + lock</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>                Room<span class="op">.</span>databaseBuilder<span class="op">(</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>                    context<span class="op">.</span>applicationContext<span class="op">,</span></span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>                    ReJuegaDatabase<span class="op">::</span><span class="kw">class</span>.java,</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>                    &quot;rejuega_database&quot;</span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>                ).fallbackToDestructiveMigration<span class="op">()</span>.build<span class="op">()</span>.also <span class="op">{</span> INSTANCE <span class="op">=</span> it <span class="op">}</span></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>Explicación:</strong> Room abstrae SQLite con seguridad de
+tipos. El patrón <code>@Volatile</code> + <code>synchronized</code>
+garantiza una <strong>única instancia</strong> de la BD.
+<code>fallbackToDestructiveMigration()</code> recrea el esquema al subir
+la versión (cómodo en desarrollo). Esta capa es lo que le permite a la
+app Kotlin <strong>funcionar sin conexión</strong>, algo que la versión
+Flutter aún no replica.</p>
+<h3 id="viewmodel-con-estado-reactivo-campaignviewmodel.kt">6.4
+ViewModel con estado reactivo (<code>CampaignViewModel.kt</code>)</h3>
+<p><strong>Qué hace:</strong> expone el estado de la UI mediante
+<code>StateFlow</code>, aplica filtrado en memoria y gestiona la
+sincronización offline.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode kotlin"><code class="sourceCode kotlin"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> CampaignViewModel<span class="op">(</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">private</span> <span class="kw">val</span> <span class="va">campaignSyncRepository</span><span class="op">:</span> <span class="dt">CampaignSyncRepository</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="op">)</span> <span class="op">:</span> <span class="dt">ViewModel</span><span class="op">()</span> <span class="op">{</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Estado de la lista: Loading / Error / Empty / Success (UiState sellado)</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">private</span> <span class="kw">val</span> <span class="va">_uiState</span> <span class="op">=</span> MutableStateFlow<span class="op">&lt;</span>UiState<span class="op">&lt;</span>List<span class="op">&lt;</span>Campaign<span class="op">&gt;&gt;&gt;(</span>UiState<span class="op">.</span>Loading<span class="op">)</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">val</span> <span class="va">uiState</span><span class="op">:</span> StateFlow<span class="op">&lt;</span>UiState<span class="op">&lt;</span>List<span class="op">&lt;</span>Campaign<span class="op">&gt;&gt;&gt;</span> <span class="op">=</span> _uiState<span class="op">.</span>asStateFlow<span class="op">()</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Bandera para mostrar el aviso de &quot;modo offline&quot;</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">private</span> <span class="kw">val</span> <span class="va">_estaSincronizado</span> <span class="op">=</span> MutableStateFlow<span class="op">(</span><span class="kw">true</span><span class="op">)</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">val</span> <span class="va">estaSincronizado</span><span class="op">:</span> StateFlow<span class="op">&lt;</span><span class="kw">Boolean</span><span class="op">&gt;</span> <span class="op">=</span> _estaSincronizado<span class="op">.</span>asStateFlow<span class="op">()</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    init <span class="op">{</span> cargarCampaigns<span class="op">()</span> <span class="op">}</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">fun</span> <span class="fu">refrescar</span><span class="op">()</span> <span class="op">{</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>        viewModelScope<span class="op">.</span>launch <span class="op">{</span>                 <span class="co">// corrutina atada al ciclo de vida del VM</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>            <span class="cf">try</span> <span class="op">{</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>                campaignSyncRepository<span class="op">.</span>sincronizar<span class="op">()</span>  <span class="co">// intenta red</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>                _estaSincronizado<span class="op">.</span>value <span class="op">=</span> <span class="kw">true</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span> <span class="cf">catch</span> <span class="op">(</span>e<span class="op">:</span> Exception<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>                _estaSincronizado<span class="op">.</span>value <span class="op">=</span> <span class="kw">false</span>        <span class="co">// sin conexión → modo offline</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>Explicación:</strong> el patrón <code>StateFlow</code> +
+<code>viewModelScope</code> es idiomático en Android moderno: el
+ViewModel <strong>sobrevive a rotaciones</strong>, lanza las operaciones
+en corrutinas que se <strong>cancelan automáticamente</strong> al
+destruirse, y la UI observa el <code>StateFlow</code> (reactividad
+unidireccional). <code>UiState</code> como clase sellada fuerza a la UI
+a manejar los 4 estados (loading/error/empty/success).</p>
+<h3 id="contrato-rest-con-retrofit-nodeapiservice.kt">6.5 Contrato REST
+con Retrofit (<code>NodeApiService.kt</code>)</h3>
+<p><strong>Qué hace:</strong> declara la API del backend Node como una
+interfaz tipada; Retrofit genera la implementación HTTP en
+compilación.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode kotlin"><code class="sourceCode kotlin"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">interface</span> NodeApiService <span class="op">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">@GET</span><span class="op">(</span><span class="st">&quot;api/campaigns&quot;</span><span class="op">)</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    suspend <span class="kw">fun</span> <span class="fu">obtenerCampaigns</span><span class="op">():</span> <span class="dt">Response</span><span class="op">&lt;</span><span class="dt">ApiListResponse</span><span class="op">&lt;</span><span class="dt">CampaignNodeDto</span><span class="op">&gt;&gt;</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">@POST</span><span class="op">(</span>&quot;<span class="va">api</span>/<span class="va">donations</span>&quot;<span class="op">)</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">suspend</span> <span class="kw">fun</span> <span class="fu">crearDonacion</span><span class="op">(</span>@<span class="va">Body</span> <span class="va">body</span><span class="op">:</span> <span class="dt">DonationNodeDto</span><span class="op">):</span> <span class="dt">Response</span><span class="op">&lt;</span><span class="dt">ApiCreateResponse</span><span class="op">&gt;</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">@PUT</span><span class="op">(</span>&quot;<span class="va">api</span>/<span class="va">donations</span>/{<span class="va">id</span>}/<span class="va">estado</span>&quot;<span class="op">)</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">suspend</span> <span class="kw">fun</span> <span class="fu">cambiarEstadoDonacion</span><span class="op">(</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>        @<span class="va">Path</span>(&quot;<span class="va">id</span>&quot;<span class="op">)</span> <span class="fu">id</span><span class="op">:</span> <span class="dt">String</span>,</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>        <span class="at">@Body</span> <span class="fu">body</span><span class="op">:</span> <span class="dt">Map</span><span class="op">&lt;</span><span class="dt">String</span>, <span class="dt">String</span><span class="op">&gt;</span>      <span class="co">// {&quot;estado_trazabilidad&quot;: &quot;...&quot;, &quot;cambiado_por&quot;: &quot;...&quot;}</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    )<span class="op">:</span> <span class="dt">Response</span><span class="op">&lt;</span><span class="dt">ApiCreateResponse</span><span class="op">&gt;</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">@PUT</span><span class="op">(</span>&quot;<span class="va">api</span>/<span class="va">users</span>/{<span class="va">uid</span>}/<span class="va">rol</span>&quot;<span class="op">)</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">suspend</span> <span class="kw">fun</span> <span class="fu">cambiarRol</span><span class="op">(</span>@<span class="va">Path</span>(&quot;<span class="va">uid</span>&quot;<span class="op">)</span> <span class="fu">uid</span><span class="op">:</span> <span class="dt">String</span>, <span class="at">@Body</span> <span class="fu">body</span><span class="op">:</span> <span class="dt">Map</span><span class="op">&lt;</span><span class="dt">String</span>, <span class="dt">String</span><span class="op">&gt;</span>)</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>        <span class="op">:</span> <span class="dt">Response</span><span class="op">&lt;</span><span class="dt">ApiCreateResponse</span><span class="op">&gt;</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p><strong>Explicación:</strong> Retrofit convierte anotaciones
+(<code>@GET</code>, <code>@POST</code>, <code>@Path</code>,
+<code>@Body</code>) en llamadas HTTP reales. Los métodos son
+<code>suspend</code> → se integran de forma natural con corrutinas. Se
+usa <code>Response&lt;T&gt;</code> (en lugar de <code>T</code> directo)
+para poder leer el <strong>código HTTP</strong> (200/201/400/404) y
+manejar errores con precisión.</p>
+<h3 id="navegación-con-control-de-acceso-por-rol">6.6 Navegación con
+control de acceso por rol</h3>
+<p>En <code>AppNavigation.kt</code>, cada ruta protegida valida el rol
+antes de componer la pantalla:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode kotlin"><code class="sourceCode kotlin"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>composable<span class="op">(</span>Routes<span class="op">.</span>PANEL_ADMIN<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>sessionViewModel<span class="op">.</span>esGestorOAdmin<span class="op">())</span> <span class="op">{</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>        <span class="co">// redirige o bloquea el acceso</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    PanelAdminScreen<span class="op">(...)</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>Explicación:</strong> seguridad en el cliente (defensa en
+profundidad) que complementa las reglas de Firestore y la validación del
+servidor. El <code>SessionViewModel</code> observa el rol en vivo desde
+Firestore, así un cambio de rol se refleja sin reiniciar la app.</p>
+<hr />
+<h2 id="componente-3-app-flutter-versión-estable">7. Componente 3 — App
+Flutter (versión estable)</h2>
+<h3 id="arquitectura-y-estructura-1">7.1 Arquitectura y estructura</h3>
+<p><strong>Patrón:</strong> arquitectura por capas (UI → Providers →
+Repositorios → Datos) con <strong>gestión de estado reactiva por
+Riverpod</strong> y <strong>navegación declarativa con
+go_router</strong>.</p>
+<pre><code>rejuega_flutter/lib/
+├── app.dart                 # MaterialApp.router + ProviderScope
+├── main.dart                # Bootstrap: Firebase + runApp
+├── firebase_options.dart    # Config FlutterFire (android + web)
+├── data/
+│   ├── remote/api/          # api_config, http_client, node_api, cloudinary, geocoding
+│   ├── remote/firebase/     # auth_service, fcm_service
+│   ├── remote/model/        # node_dtos, parse_utils
+│   └── repository/          # 8 repositorios (patrón Node-first con respaldo)
+├── model/                   # app_models, user_model (dominio)
+├── util/                    # report_service, report_pdf_service, utils
+├── view/                    # layouts, router, theme, widgets, screens/*
+└── viewmodel/               # providers Riverpod (auth, campaign, data)</code></pre>
+<table>
+<thead>
+<tr>
+<th>Métrica</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Archivos <code>.dart</code> (<code>lib/</code>)</td>
+<td><strong>69</strong></td>
+</tr>
+<tr>
+<td>Líneas de código (<code>lib/</code>)</td>
+<td><strong>~8,132</strong></td>
+</tr>
+<tr>
+<td>Pantallas</td>
+<td>~35</td>
+</tr>
+<tr>
+<td>Repositorios</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Reportes PDF</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Rutas declaradas</td>
+<td>~30</td>
+</tr>
+</tbody>
+</table>
+<h3 id="punto-de-entrada-main.dart">7.2 Punto de entrada
+(<code>main.dart</code>)</h3>
+<p><strong>Qué hace:</strong> inicializa el binding de Flutter, arranca
+Firebase y monta la app dentro de un <code>ProviderScope</code>
+(contexto de Riverpod).</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode dart"><code class="sourceCode dart"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> main() <span class="at">async</span> <span class="op">{</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  WidgetsFlutterBinding<span class="op">.</span>ensureInitialized();       <span class="co">// habilita plugins antes de runApp</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">await</span> Firebase<span class="op">.</span>initializeApp(</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    options<span class="op">:</span> DefaultFirebaseOptions<span class="op">.</span>currentPlatform<span class="op">,</span> <span class="co">// android / web</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  );</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  runApp(<span class="at">const</span> ProviderScope(child<span class="op">:</span> ReJuegaApp())); <span class="co">// ProviderScope = &quot;raíz&quot; de Riverpod</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>Explicación:</strong> <code>ensureInitialized()</code> es
+obligatorio cuando se usan plugins nativos antes de mostrar UI.
+<code>ProviderScope</code> inyecta el contenedor de providers a todo el
+árbol de widgets (equivalente conceptual al <code>AppContainer</code> de
+Kotlin, pero reactivo).</p>
+<h3 id="url-del-servidor-inyectable-api_config.dart">7.3 URL del
+servidor inyectable (<code>api_config.dart</code>)</h3>
+<p><strong>Qué hace:</strong> define la URL del backend que puede
+cambiarse <strong>en tiempo de compilación</strong> sin tocar el código
+(local vs. nube).</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode dart"><code class="sourceCode dart"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ApiConfig <span class="op">{</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Se lee en build; si no se pasa, usa la IP local por defecto</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">static</span> <span class="at">const</span> <span class="dt">String</span> _urlDefinida <span class="op">=</span> <span class="dt">String</span><span class="op">.</span>fromEnvironment(</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;NODE_URL&#39;</span><span class="op">,</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    defaultValue<span class="op">:</span> <span class="st">&#39;http://192.168.100.106:3000/&#39;</span><span class="op">,</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  );</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Web siempre apunta a localhost; móvil usa lo inyectado</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">static</span> <span class="dt">String</span> <span class="kw">get</span> nodeBaseUrl <span class="op">=&gt;</span> kIsWeb <span class="op">?</span> <span class="st">&#39;http://localhost:3000/&#39;</span> <span class="op">:</span> _urlDefinida;</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Timeouts ampliados por el cold-start (30–60 s) del plan free de Render</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">static</span> <span class="at">const</span> <span class="dt">int</span> connectTimeoutSeconds <span class="op">=</span> <span class="dv">30</span>;</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">static</span> <span class="at">const</span> <span class="dt">int</span> receiveTimeoutSeconds <span class="op">=</span> <span class="dv">45</span>;</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">static</span> <span class="at">const</span> <span class="dt">int</span> sendTimeoutSeconds  <span class="op">=</span> <span class="dv">30</span>;</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">static</span> <span class="at">const</span> <span class="dt">String</span> cloudName <span class="op">=</span> <span class="st">&#39;eg8sugwt&#39;</span>;</span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">static</span> <span class="at">const</span> <span class="dt">String</span> uploadPreset <span class="op">=</span> <span class="st">&#39;rejuega_preset&#39;</span>;</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>Explicación:</strong> <code>String.fromEnvironment</code>
+permite compilar distinto según el entorno:
+<code>flutter build apk --dart-define=NODE_URL=https://rejuega.onrender.com/</code>.
+Es la forma canónica en Flutter de externalizar configuración
+<strong>sin hardcodear</strong> ni usar archivos de secretos. Los
+timeouts largos son una decisión deliberada para tolerar el arranque en
+frío de Render.</p>
+<h3 id="cliente-http-con-interceptor-de-logging-http_client.dart">7.4
+Cliente HTTP con interceptor de logging
+(<code>http_client.dart</code>)</h3>
+<p><strong>Qué hace:</strong> configura Dio como cliente único
+(singleton) con timeouts e interceptores que loguean cada petición.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode dart"><code class="sourceCode dart"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> HttpClient <span class="op">{</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">static</span> <span class="at">final</span> Dio _dio <span class="op">=</span> Dio(BaseOptions(</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    connectTimeout<span class="op">:</span> Duration(seconds<span class="op">:</span> ApiConfig<span class="op">.</span>connectTimeoutSeconds)<span class="op">,</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    receiveTimeout<span class="op">:</span> Duration(seconds<span class="op">:</span> ApiConfig<span class="op">.</span>receiveTimeoutSeconds)<span class="op">,</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    headers<span class="op">:</span> <span class="op">{</span><span class="st">&#39;Content-Type&#39;</span><span class="op">:</span> <span class="st">&#39;application/json&#39;</span><span class="op">,</span> <span class="st">&#39;Accept&#39;</span><span class="op">:</span> <span class="st">&#39;application/json&#39;</span><span class="op">},</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  ))<span class="op">..</span>interceptors<span class="op">.</span>add(_LoggingInterceptor());</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>  <span class="co">// baseUrl se actualiza en cada acceso (refleja ApiConfig.nodeBaseUrl)</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">static</span> Dio <span class="kw">get</span> instance <span class="op">{</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>    _dio<span class="op">.</span>options<span class="op">.</span>baseUrl <span class="op">=</span> ApiConfig<span class="op">.</span>nodeBaseUrl;</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">return</span> _dio;</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>Explicación:</strong> centralizar el cliente HTTP evita
+duplicar configuración y permite instrumentar <strong>todas</strong> las
+llamadas (logging, futuros headers de auth, reintentos) desde un único
+punto. El getter <code>instance</code> mantiene la <code>baseUrl</code>
+sincronizada con la configuración.</p>
+<h3 id="patrón-de-resiliencia-node-first-repo_utils.dart">7.5 Patrón de
+resiliencia Node-first (<code>repo_utils.dart</code>)</h3>
+<p><strong>Qué hace:</strong> helper genérico que intenta leer del
+backend Node y, si falla, cae al respaldo (Firestore). Es el corazón del
+patrón de resiliencia.</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode dart"><code class="sourceCode dart"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="dt">Future</span><span class="op">&lt;</span>T<span class="op">&gt;</span> nodeFirst<span class="op">&lt;</span>T<span class="op">&gt;</span>(<span class="op">{</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  required <span class="dt">Future</span><span class="op">&lt;</span>T<span class="op">&gt;</span> <span class="kw">Function</span>() node<span class="op">,</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  required <span class="dt">Future</span><span class="op">&lt;</span>T<span class="op">&gt;</span> <span class="kw">Function</span>() respaldo<span class="op">,</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">String</span> tag <span class="op">=</span> <span class="st">&#39;&#39;</span><span class="op">,</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span>) <span class="at">async</span> <span class="op">{</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">try</span> <span class="op">{</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">return</span> <span class="at">await</span> node();                                  <span class="co">// 1) intenta Node → MySQL</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span> <span class="cf">catch</span> (e) <span class="op">{</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    AppLogger<span class="op">.</span>w(<span class="st">&#39;&gt;&gt;&gt; $tag: Node falló ($e) → uso respaldo&#39;</span>);</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">return</span> <span class="at">await</span> respaldo();                              <span class="co">// 2) fallback → Firestore</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>Explicación:</strong> un único helper
+<strong>genérico</strong> evita repetir try/catch en los 8 repositorios.
+Al tiparlo con <code>&lt;T&gt;</code> funciona para listas, objetos o
+<code>void</code>. Este es un buen ejemplo de <strong>abstracción de la
+resiliencia</strong> en vez de duplicarla.</p>
+<h3 id="repositorio-de-donaciones-uso-del-patrón-donation_repository.dart">7.6
+Repositorio de donaciones (uso del patrón)
+(<code>donation_repository.dart</code>)</h3>
+<p><strong>Qué hace:</strong> implementa operaciones de donaciones
+usando <code>nodeFirst</code>, mapeando DTOs del backend a modelos de
+dominio y viceversa.</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode dart"><code class="sourceCode dart"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> DonationRepository <span class="op">{</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">final</span> NodeApi _api <span class="op">=</span> NodeApi();</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">final</span> FirebaseFirestore _fs <span class="op">=</span> FirebaseFirestore<span class="op">.</span>instance;</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">Future</span><span class="op">&lt;</span><span class="dt">List</span><span class="op">&lt;</span>DonationModel<span class="op">&gt;&gt;</span> obtenerPorUsuario(<span class="dt">String</span> uid) <span class="op">=&gt;</span> nodeFirst(</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>        tag<span class="op">:</span> <span class="st">&#39;DONATIONS&#39;</span><span class="op">,</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>        node<span class="op">:</span> () <span class="at">async</span> <span class="op">=&gt;</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>            (<span class="at">await</span> _api<span class="op">.</span>getDonations(userId<span class="op">:</span> uid))<span class="op">.</span>map(DonationModel<span class="op">.</span>fromDto)<span class="op">.</span>toList()<span class="op">,</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>        respaldo<span class="op">:</span> () <span class="at">async</span> <span class="op">{</span>                       <span class="co">// si Node falla → Firestore</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>          <span class="at">final</span> snap <span class="op">=</span> <span class="at">await</span> _fs<span class="op">.</span>collection(<span class="st">&#39;donations&#39;</span>)</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>                              <span class="op">.</span>where(<span class="st">&#39;uid&#39;</span><span class="op">,</span> isEqualTo<span class="op">:</span> uid)<span class="op">.</span><span class="kw">get</span>();</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>          <span class="kw">return</span> snap<span class="op">.</span>docs<span class="op">.</span>map(DonationModel<span class="op">.</span>fromFirestore)<span class="op">.</span>toList();</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>        <span class="op">},</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>      );</span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>  <span class="dt">Future</span><span class="op">&lt;</span><span class="dt">void</span><span class="op">&gt;</span> _writeFirestore(<span class="dt">String</span> id<span class="op">,</span> <span class="dt">Map</span><span class="op">&lt;</span><span class="dt">String</span><span class="op">,</span> <span class="at">dynamic</span><span class="op">&gt;</span> data) <span class="at">async</span> <span class="op">{</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">await</span> _fs<span class="op">.</span>collection(<span class="st">&#39;donations&#39;</span>)<span class="op">.</span>doc(id)<span class="op">.</span><span class="kw">set</span>(data<span class="op">,</span> SetOptions(merge<span class="op">:</span> <span class="cn">true</span>));</span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>    AppLogger<span class="op">.</span>i(<span class="st">&#39;&gt;&gt;&gt; DONATION FIRESTORE OK: $id&#39;</span>);</span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>Explicación:</strong> separa <strong>DTOs</strong> (forma de
+la API) de <strong>modelos de dominio</strong> (forma de la app).
+<code>SetOptions(merge: true)</code> hace escrituras idempotentes
+parciales (no borra campos no incluidos). Los logs <code>OK/FAIL</code>
+permiten depurar la doble escritura en tiempo real.</p>
+<h3 id="autenticación-sincronización-de-perfil-auth_service.dart">7.7
+Autenticación + sincronización de perfil
+(<code>auth_service.dart</code>)</h3>
+<p><strong>Qué hace:</strong> envuelve Firebase Auth, crea/lee el perfil
+en Firestore y sincroniza el usuario al backend Node.</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode dart"><code class="sourceCode dart"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="dt">Future</span><span class="op">&lt;</span>UserModel<span class="op">&gt;</span> signIn(<span class="op">{</span>required <span class="dt">String</span> correo<span class="op">,</span> required <span class="dt">String</span> password<span class="op">}</span>) <span class="at">async</span> <span class="op">{</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">final</span> credential <span class="op">=</span> <span class="at">await</span> _auth<span class="op">.</span>signInWithEmailAndPassword(</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    email<span class="op">:</span> correo<span class="op">.</span>trim()<span class="op">,</span> password<span class="op">:</span> password<span class="op">,</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  );</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">final</span> user <span class="op">=</span> credential<span class="op">.</span>user<span class="op">!</span>;</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">final</span> profile <span class="op">=</span> <span class="at">await</span> loadOrCreateProfile(user);   <span class="co">// perfil en Firestore</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>  syncToNode(profile);                               <span class="co">// best-effort a MySQL</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>  <span class="kw">return</span> profile;</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a><span class="dt">Stream</span><span class="op">&lt;</span>UserModel<span class="op">?&gt;</span> profileStream(<span class="dt">String</span> uid) <span class="op">=&gt;</span></span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>    _firestore<span class="op">.</span>collection(<span class="st">&#39;users&#39;</span>)<span class="op">.</span>doc(uid)<span class="op">.</span>snapshots()<span class="op">.</span>map((doc) <span class="op">=&gt;</span></span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>        doc<span class="op">.</span>exists <span class="op">?</span> UserModel<span class="op">.</span>fromFirestore(doc) <span class="op">:</span> <span class="cn">null</span>);</span></code></pre></div>
+<p><strong>Explicación:</strong> el <strong>registro/login</strong>
+siembra el perfil en Firestore con rol por defecto <code>Donante</code>.
+<code>profileStream</code> es un <strong>stream reactivo</strong>:
+cuando el rol del usuario cambia (p. ej. un admin lo asciende), la UI
+del drawer/menú <strong>se actualiza sola</strong> sin recargar.
+<code>syncToNode</code> es “fire and forget” (no bloquea el login si el
+servidor está caído).</p>
+<h3 id="providers-de-sesión-con-riverpod-auth_providers.dart">7.8
+Providers de sesión con Riverpod (<code>auth_providers.dart</code>)</h3>
+<p><strong>Qué hace:</strong> expone el estado de autenticación y el
+perfil del usuario como providers observables, e incluye un notifier que
+notifica cambios de sesión al router.</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode dart"><code class="sourceCode dart"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="at">final</span> authStateProvider <span class="op">=</span> StreamProvider<span class="op">&lt;</span>User<span class="op">?&gt;</span>((ref) <span class="op">=&gt;</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    ref<span class="op">.</span>watch(authServiceProvider)<span class="op">.</span>authStateChanges);</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="at">final</span> currentUserProvider <span class="op">=</span> StreamProvider<span class="op">&lt;</span>UserModel<span class="op">?&gt;</span>((ref) <span class="op">{</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">final</span> auth <span class="op">=</span> ref<span class="op">.</span>watch(authStateProvider);</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (auth<span class="op">.</span>isLoading <span class="op">||</span> auth<span class="op">.</span>value <span class="op">==</span> <span class="cn">null</span>) <span class="kw">return</span> <span class="dt">Stream</span><span class="op">.</span>value(<span class="cn">null</span>);</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">return</span> ref<span class="op">.</span>watch(authServiceProvider)<span class="op">.</span>profileStream(auth<span class="op">.</span>value<span class="op">!.</span>uid);</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span>);</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a><span class="co">// Notifica al router para que re-evalúe las guardias al cambiar la sesión</span></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> AuthRefreshNotifier <span class="kw">extends</span> ChangeNotifier <span class="op">{</span></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>  <span class="dt">bool</span> _disposed <span class="op">=</span> <span class="cn">false</span>;                 <span class="co">// (protección contra dispose — fix de tests E2E)</span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>  <span class="kw">@override</span></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>  <span class="dt">void</span> dispose() <span class="op">{</span> _disposed <span class="op">=</span> <span class="cn">true</span>; _subscription<span class="op">.</span>cancel(); <span class="kw">super</span><span class="op">.</span>dispose(); <span class="op">}</span></span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>Explicación:</strong> <code>StreamProvider</code> convierte
+streams de Firebase en <strong>estado reactivo global</strong>. La
+protección <code>_disposed</code> evita el error “used after dispose”
+cuando el stream emite tras cerrar sesión (bug típico en Flutter con
+streams de larga vida).</p>
+<h3 id="guardias-de-navegación-app_router.dart">7.9 Guardias de
+navegación (<code>app_router.dart</code>)</h3>
+<p><strong>Qué hace:</strong> redirige automáticamente a login si no hay
+sesión y a home si ya la hay (no se puede ver la app sin
+autenticarse).</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode dart"><code class="sourceCode dart"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="at">final</span> goRouterProvider <span class="op">=</span> Provider<span class="op">&lt;</span>GoRouter<span class="op">&gt;</span>((ref) <span class="op">{</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">final</span> refresh <span class="op">=</span> ref<span class="op">.</span>watch(authRefreshProvider);   <span class="co">// re-evalúa al cambiar sesión</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">return</span> GoRouter(</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>    initialLocation<span class="op">:</span> AppRoutes<span class="op">.</span>splash<span class="op">,</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    refreshListenable<span class="op">:</span> refresh<span class="op">,</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    redirect<span class="op">:</span> (context<span class="op">,</span> state) <span class="op">{</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">final</span> user <span class="op">=</span> FirebaseAuth<span class="op">.</span>instance<span class="op">.</span>currentUser;</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>      <span class="at">final</span> loc <span class="op">=</span> state<span class="op">.</span>matchedLocation;</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>      <span class="at">const</span> publicRoutes <span class="op">=</span> <span class="op">{</span>AppRoutes<span class="op">.</span>login<span class="op">,</span> AppRoutes<span class="op">.</span>register<span class="op">}</span>;</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (user <span class="op">==</span> <span class="cn">null</span>)                               <span class="co">// sin sesión</span></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>        <span class="kw">return</span> publicRoutes<span class="op">.</span>contains(loc) <span class="op">?</span> <span class="cn">null</span> <span class="op">:</span> AppRoutes<span class="op">.</span>login;</span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (loc <span class="op">==</span> AppRoutes<span class="op">.</span>splash <span class="op">||</span> publicRoutes<span class="op">.</span>contains(loc))</span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a>        <span class="kw">return</span> AppRoutes<span class="op">.</span>home;                        <span class="co">// con sesión → fuera de login</span></span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a>      <span class="kw">return</span> <span class="cn">null</span>;                                    <span class="co">// ruta permitida</span></span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">},</span></span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a>    routes<span class="op">:</span> [</span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a>      ShellRoute(                                     <span class="co">// layout persistente (drawer/toolbar)</span></span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a>        builder<span class="op">:</span> (context<span class="op">,</span> state<span class="op">,</span> child) <span class="op">=&gt;</span> ShellLayout(child<span class="op">:</span> child)<span class="op">,</span></span>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a>        routes<span class="op">:</span> [ <span class="co">/* home, donaciones, admin, reportes, ... */</span> ]<span class="op">,</span></span>
+<span id="cb22-22"><a href="#cb22-22" aria-hidden="true" tabindex="-1"></a>      )<span class="op">,</span></span>
+<span id="cb22-23"><a href="#cb22-23" aria-hidden="true" tabindex="-1"></a>    ]<span class="op">,</span></span>
+<span id="cb22-24"><a href="#cb22-24" aria-hidden="true" tabindex="-1"></a>  );</span>
+<span id="cb22-25"><a href="#cb22-25" aria-hidden="true" tabindex="-1"></a><span class="op">}</span>);</span></code></pre></div>
+<p><strong>Explicación:</strong> <code>redirect</code> centraliza el
+control de acceso a nivel de router (no disperso en pantallas).
+<code>refreshListenable</code> re-dispara <code>redirect</code> cuando
+cambia la sesión. <code>ShellRoute</code> mantiene el layout
+(drawer/toolbar) montado entre navegaciones.</p>
+<h3 id="notificaciones-push-fcm_service.dart">7.10 Notificaciones push
+(<code>fcm_service.dart</code>)</h3>
+<p><strong>Qué hace:</strong> pide permisos, obtiene el token FCM, lo
+guarda en el backend y maneja mensajes; incluye guardas para Web y para
+evitar doble inicialización.</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode dart"><code class="sourceCode dart"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="dt">Future</span><span class="op">&lt;</span><span class="dt">void</span><span class="op">&gt;</span> inicializar(<span class="dt">String</span> uid) <span class="at">async</span> <span class="op">{</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (kIsWeb) <span class="kw">return</span>;                        <span class="co">// FCM nativo no aplica en Web</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (_isInitializing) <span class="kw">return</span>;               <span class="co">// evita inicialización duplicada (tests E2E)</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  _isInitializing <span class="op">=</span> <span class="cn">true</span>;</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">final</span> settings <span class="op">=</span> <span class="at">await</span> _messaging<span class="op">.</span>requestPermission(alert<span class="op">:</span> <span class="cn">true</span><span class="op">,</span> badge<span class="op">:</span> <span class="cn">true</span><span class="op">,</span> sound<span class="op">:</span> <span class="cn">true</span>);</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">final</span> token <span class="op">=</span> <span class="at">await</span> _messaging<span class="op">.</span>getToken();</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (token <span class="op">!=</span> <span class="cn">null</span>) <span class="at">await</span> _guardarToken(token);</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>  _messaging<span class="op">.</span>onTokenRefresh<span class="op">.</span>listen(_guardarToken);   <span class="co">// rota el token cuando expira</span></span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a><span class="dt">Future</span><span class="op">&lt;</span><span class="dt">void</span><span class="op">&gt;</span> _guardarToken(<span class="dt">String</span> token) <span class="at">async</span> <span class="op">{</span></span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">final</span> uid <span class="op">=</span> FirebaseAuth<span class="op">.</span>instance<span class="op">.</span>currentUser<span class="op">?.</span>uid;</span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (uid <span class="op">==</span> <span class="cn">null</span>) <span class="kw">return</span>;</span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">await</span> HttpClient<span class="op">.</span>instance<span class="op">.</span>put(<span class="st">&#39;/api/users/$uid&#39;</span><span class="op">,</span> data<span class="op">:</span> <span class="op">{</span><span class="st">&#39;fcm_token&#39;</span><span class="op">:</span> token<span class="op">}</span>);</span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>Explicación:</strong> el token se persiste en MySQL (vía
+Node) para que el servidor pueda enviar push a ese dispositivo.
+<code>onTokenRefresh</code> mantiene el token vigente (FCM los rota
+periódicamente). Las guardas
+<code>kIsWeb</code>/<code>_isInitializing</code> resuelven limitaciones
+reales del navegador y de los tests.</p>
+<h3 id="subida-de-imágenes-a-cloudinary-cloudinary_service.dart">7.11
+Subida de imágenes a Cloudinary
+(<code>cloudinary_service.dart</code>)</h3>
+<p><strong>Qué hace:</strong> sube una imagen desde móvil o web a
+Cloudinary usando multipart (compatible con Web, sin
+<code>dart:io</code>).</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode dart"><code class="sourceCode dart"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> CloudinaryService <span class="op">{</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">static</span> <span class="dt">Future</span><span class="op">&lt;</span><span class="dt">String</span><span class="op">&gt;</span> subirImagen(XFile file) <span class="at">async</span> <span class="op">{</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">final</span> bytes <span class="op">=</span> <span class="at">await</span> file<span class="op">.</span>readAsBytes();          <span class="co">// XFile funciona en móvil Y web</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">final</span> formData <span class="op">=</span> FormData<span class="op">.</span>fromMap(<span class="op">{</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>      <span class="st">&#39;file&#39;</span><span class="op">:</span> MultipartFile<span class="op">.</span>fromBytes(bytes<span class="op">,</span> filename<span class="op">:</span> file<span class="op">.</span>name)<span class="op">,</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>      <span class="st">&#39;upload_preset&#39;</span><span class="op">:</span> ApiConfig<span class="op">.</span>uploadPreset<span class="op">,</span>        <span class="co">// preset &quot;unsigned&quot;</span></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span>);</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">final</span> resp <span class="op">=</span> <span class="at">await</span> Dio()<span class="op">.</span>post(</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>      <span class="st">&#39;https://api.cloudinary.com/v1_1/${ApiConfig.cloudName}/image/upload&#39;</span><span class="op">,</span></span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>      data<span class="op">:</span> formData<span class="op">,</span></span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>    );</span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>    <span class="kw">return</span> resp<span class="op">.</span>data[<span class="st">&#39;secure_url&#39;</span>] <span class="kw">as</span> <span class="dt">String</span>;         <span class="co">// URL HTTPS en CDN</span></span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>Explicación:</strong> usar <code>XFile</code> +
+<code>MultipartFile.fromBytes</code> (en lugar de <code>dart:io</code>)
+es lo que hace la subida <strong>compatible con Flutter Web</strong>.
+Cloudinary devuelve una URL de CDN (<code>secure_url</code>) que se
+guarda en la donación/campaña.</p>
+<h3 id="capa-de-api-y-mapeo-de-modelos">7.12 Capa de API y mapeo de
+modelos</h3>
+<p><strong><code>node_api.dart</code></strong> — equivalente a
+<code>NodeApiService.kt</code> pero con Dio. Ejemplo representativo:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode dart"><code class="sourceCode dart"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="dt">Future</span><span class="op">&lt;</span><span class="dt">List</span><span class="op">&lt;</span>DonationNodeDto<span class="op">&gt;&gt;</span> getDonations(<span class="op">{</span><span class="dt">String</span><span class="op">?</span> userId<span class="op">,</span> <span class="dt">String</span><span class="op">?</span> campaignId<span class="op">}</span>) <span class="at">async</span> <span class="op">{</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">final</span> r <span class="op">=</span> <span class="at">await</span> HttpClient<span class="op">.</span>instance<span class="op">.</span><span class="kw">get</span>(<span class="st">&#39;/api/donations&#39;</span><span class="op">,</span> queryParameters<span class="op">:</span> <span class="op">{</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (userId <span class="op">!=</span> <span class="cn">null</span>) <span class="st">&#39;user_id&#39;</span><span class="op">:</span> userId<span class="op">,</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (campaignId <span class="op">!=</span> <span class="cn">null</span>) <span class="st">&#39;campaign_id&#39;</span><span class="op">:</span> campaignId<span class="op">,</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span>);</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>  _check(r<span class="op">.</span>statusCode);                                  <span class="co">// lanza si no es 2xx</span></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">return</span> ApiListResponse<span class="op">.</span>fromJson(</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">Map</span><span class="op">&lt;</span><span class="dt">String</span><span class="op">,</span> <span class="at">dynamic</span><span class="op">&gt;.</span>from(r<span class="op">.</span>data)<span class="op">,</span> DonationNodeDto<span class="op">.</span>fromJson)<span class="op">.</span>data;</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong><code>app_models.dart</code></strong> — cada modelo de
+dominio sabe construirse desde un DTO (Node) y desde un documento de
+Firestore:</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode dart"><code class="sourceCode dart"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> CampaignModel <span class="op">{</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">final</span> <span class="dt">String</span> id<span class="op">,</span> titulo<span class="op">,</span> descripcion<span class="op">,</span> fechaInicio<span class="op">,</span> fechaFin<span class="op">,</span> estado;</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="co">// ...</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Construcción desde el DTO que devuelve el backend Node</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">factory</span> CampaignModel<span class="op">.</span>fromDto(CampaignNodeDto d) <span class="op">=&gt;</span> CampaignModel(</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>        id<span class="op">:</span> d<span class="op">.</span>id<span class="op">,</span> titulo<span class="op">:</span> d<span class="op">.</span>titulo<span class="op">,</span> descripcion<span class="op">:</span> d<span class="op">.</span>descripcion<span class="op">,</span></span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>        fechaInicio<span class="op">:</span> d<span class="op">.</span>fechaInicio<span class="op">,</span> fechaFin<span class="op">:</span> d<span class="op">.</span>fechaFin<span class="op">,</span> estado<span class="op">:</span> d<span class="op">.</span>estado<span class="op">,</span></span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>      );</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Construcción desde un documento de Firestore (respaldo)</span></span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>  <span class="kw">factory</span> CampaignModel<span class="op">.</span>fromFirestore(DocumentSnapshot doc) <span class="op">{</span></span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">final</span> j <span class="op">=</span> doc<span class="op">.</span>data() <span class="kw">as</span> <span class="dt">Map</span><span class="op">&lt;</span><span class="dt">String</span><span class="op">,</span> <span class="at">dynamic</span><span class="op">&gt;?</span> <span class="op">??</span> <span class="op">{}</span>;</span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">return</span> CampaignModel(</span>
+<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a>      id<span class="op">:</span> doc<span class="op">.</span>id<span class="op">,</span> titulo<span class="op">:</span> parseStr(j[<span class="st">&#39;titulo&#39;</span>])<span class="op">,</span></span>
+<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a>      <span class="co">// parseFechaDate / parseStr normalizan tipos heterogéneos</span></span>
+<span id="cb26-17"><a href="#cb26-17" aria-hidden="true" tabindex="-1"></a>    );</span>
+<span id="cb26-18"><a href="#cb26-18" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb26-19"><a href="#cb26-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>Explicación:</strong> el modelo de dominio actúa como
+<strong>capa anticorrupción</strong>: con dos fuentes (Node y Firestore)
+con formatos distintos, los <code>factory fromDto/fromFirestore</code>
+aíslan esa diferencia. Las funciones
+<code>parseStr</code>/<code>parseFechaDate</code>/<code>parseInt</code>
+toleran nulos/formatos, aumentando la robustez.</p>
+<h3 id="generación-de-reportes-pdf-report_pdf_service.dart">7.13
+Generación de reportes PDF (<code>report_pdf_service.dart</code>)</h3>
+<p><strong>Qué hace:</strong> genera los 7 reportes como PDF en el
+propio dispositivo (sin backend) y los envía a imprimir/compartir.</p>
+<p>Se apoya en <code>pdf</code> + <code>printing</code>; un detalle
+importante es la normalización Unicode:</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode dart"><code class="sourceCode dart"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Normaliza texto para evitar glifos rotos (tildes/emoji) en la fuente base de PDF</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="dt">String</span> _safe(<span class="dt">String</span> s) <span class="op">=&gt;</span> s</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>replaceAll(<span class="st">&#39;á&#39;</span><span class="op">,</span><span class="st">&#39;a&#39;</span>)<span class="op">.</span>replaceAll(<span class="st">&#39;é&#39;</span><span class="op">,</span><span class="st">&#39;e&#39;</span>)<span class="op">.</span>replaceAll(<span class="st">&#39;í&#39;</span><span class="op">,</span><span class="st">&#39;i&#39;</span>)</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span>replaceAll(<span class="st">&#39;ó&#39;</span><span class="op">,</span><span class="st">&#39;o&#39;</span>)<span class="op">.</span>replaceAll(<span class="st">&#39;ú&#39;</span><span class="op">,</span><span class="st">&#39;u&#39;</span>)<span class="op">.</span>replaceAll(<span class="st">&#39;ñ&#39;</span><span class="op">,</span><span class="st">&#39;n&#39;</span>);</span></code></pre></div>
+<p><strong>Explicación:</strong> las fuentes por defecto de
+<code>pdf</code> no traen todos los glifos Latin-1/emoji; normalizar el
+texto garantiza que el reporte se renderice correctamente en cualquier
+dispositivo. Generar en el cliente <strong>ahorra coste de
+backend</strong> y funciona offline.</p>
+<hr />
+<h2 id="modelo-de-datos">8. Modelo de datos</h2>
+<h3 id="base-de-datos-mysql-9-tablas">8.1 Base de datos MySQL (9
+tablas)</h3>
+<pre><code>users ──&lt; campaigns ──&lt; donations ──&lt; donation_history
+  │          │             │
+  │          └──&lt; pickup_events
+  │
+  ├──&lt; delivery_points      (puntos fijos de recojo)
+  ├──&lt; notifications        (destinatario = uidDestinatario)
+  └──&lt; donations (user_id)
+campaigns ──&lt; campaign_gallery (evidencias fotográficas)</code></pre>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Tabla</th>
+<th>Propósito</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>users</code></td>
+<td>Perfiles (auth real en Firebase)</td>
+<td>PK = <code>firebase_uid</code>, rol ENUM</td>
+</tr>
+<tr>
+<td><code>materials</code></td>
+<td>Catálogo de materiales (huella ecológica)</td>
+<td><code>co2_ahorrado_kg</code></td>
+</tr>
+<tr>
+<td><code>campaigns</code></td>
+<td>Campañas de donación</td>
+<td>FK <code>creado_por</code> → users</td>
+</tr>
+<tr>
+<td><code>donations</code></td>
+<td>Donaciones de juguetes</td>
+<td>FK user + campaign, estado_trazabilidad</td>
+</tr>
+<tr>
+<td><code>donation_history</code></td>
+<td>Historial de estados</td>
+<td><strong>Inmutable</strong> (auditoría)</td>
+</tr>
+<tr>
+<td><code>delivery_points</code></td>
+<td>Puntos fijos de recojo</td>
+<td>lat/long</td>
+</tr>
+<tr>
+<td><code>pickup_events</code></td>
+<td>Eventos de recojo masivo</td>
+<td>FK campaign</td>
+</tr>
+<tr>
+<td><code>campaign_gallery</code></td>
+<td>Evidencias fotográficas</td>
+<td>FK campaign</td>
+</tr>
+<tr>
+<td><code>notifications</code></td>
+<td>Notificaciones por usuario</td>
+<td>uidDestinatario</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Relaciones:</strong> FKs con <code>ON DELETE CASCADE</code>
+(donaciones/eventos/galería dependen de campaña/usuario) y
+<code>ON DELETE SET NULL</code> (campos <code>creado_por</code>) para no
+perder el registro histórico.</p>
+<h3 id="colecciones-de-firestore-respaldo">8.2 Colecciones de Firestore
+(respaldo)</h3>
+<p><code>users</code>, <code>donations</code>, <code>campaigns</code>,
+<code>deliveryPoints</code>, <code>pickupEvents</code>,
+<code>campaignGallery</code>, <code>notifications</code>. Cada documento
+espeja la entidad SQL para permitir la lectura de respaldo y la
+reconciliación inversa.</p>
+<hr />
+<h2 id="seguridad">9. Seguridad</h2>
+<h3 id="reglas-de-firestore-validación-por-rol-en-el-servidor-de-firebase">9.1
+Reglas de Firestore (validación por rol en el servidor de Firebase)</h3>
+<p>Reglas declarativas que actúan como <strong>única fuente de
+verdad</strong> para el acceso a Firestore:</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode javascript"><code class="sourceCode javascript"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">esAdministrador</span>() {</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">estaAutenticado</span>() <span class="op">&amp;&amp;</span> <span class="fu">existeUsuario</span>(request<span class="op">.</span><span class="at">auth</span><span class="op">.</span><span class="at">uid</span>)</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">&amp;&amp;</span> <span class="fu">rolUsuario</span>(request<span class="op">.</span><span class="at">auth</span><span class="op">.</span><span class="at">uid</span>) <span class="op">==</span> <span class="st">&quot;Administrador&quot;</span><span class="op">;</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">esPropietario</span>(uid) {</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">estaAutenticado</span>() <span class="op">&amp;&amp;</span> request<span class="op">.</span><span class="at">auth</span><span class="op">.</span><span class="at">uid</span> <span class="op">==</span> uid<span class="op">;</span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>match <span class="op">/</span>users<span class="op">/</span>{userId} {</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>  allow <span class="dt">read</span><span class="op">:</span>   <span class="cf">if</span> <span class="fu">esPropietario</span>(userId) <span class="op">||</span> <span class="fu">esAdministrador</span>()<span class="op">;</span></span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>  allow <span class="dt">create</span><span class="op">:</span> <span class="cf">if</span> <span class="fu">esPropietario</span>(userId) <span class="op">&amp;&amp;</span> request<span class="op">.</span><span class="at">resource</span><span class="op">.</span><span class="at">data</span><span class="op">.</span><span class="at">rol</span> <span class="op">==</span> <span class="st">&quot;Donante&quot;</span><span class="op">;</span></span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>  allow <span class="dt">update</span><span class="op">:</span> <span class="cf">if</span> <span class="fu">esPropietario</span>(userId) <span class="op">||</span> <span class="fu">esAdministrador</span>()<span class="op">;</span></span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>  allow <span class="kw">delete</span><span class="op">:</span> <span class="cf">if</span> <span class="kw">false</span><span class="op">;</span>                                   <span class="co">// nunca se borran usuarios</span></span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a>match <span class="op">/</span>donations<span class="op">/</span>{docId} {</span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>  allow <span class="dt">create</span><span class="op">:</span> <span class="cf">if</span> <span class="fu">estaAutenticado</span>() <span class="op">&amp;&amp;</span> request<span class="op">.</span><span class="at">resource</span><span class="op">.</span><span class="at">data</span><span class="op">.</span><span class="at">uid</span> <span class="op">==</span> request<span class="op">.</span><span class="at">auth</span><span class="op">.</span><span class="at">uid</span><span class="op">;</span></span>
+<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a>  allow <span class="dt">update</span><span class="op">:</span> <span class="cf">if</span> <span class="fu">esAdministrador</span>()</span>
+<span id="cb29-18"><a href="#cb29-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">||</span> (<span class="fu">esPropietario</span>(resource<span class="op">.</span><span class="at">data</span><span class="op">.</span><span class="at">uid</span>)</span>
+<span id="cb29-19"><a href="#cb29-19" aria-hidden="true" tabindex="-1"></a>        <span class="op">&amp;&amp;</span> resource<span class="op">.</span><span class="at">data</span><span class="op">.</span><span class="at">estadoTrazabilidad</span> <span class="op">==</span> <span class="st">&quot;Pendiente&quot;</span>)<span class="op">;</span>   <span class="co">// solo si está Pendiente</span></span>
+<span id="cb29-20"><a href="#cb29-20" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb29-21"><a href="#cb29-21" aria-hidden="true" tabindex="-1"></a>match <span class="op">/</span>{<span class="bu">document</span><span class="op">=**</span>} { allow read<span class="op">,</span> <span class="dt">write</span><span class="op">:</span> <span class="cf">if</span> <span class="kw">false</span><span class="op">;</span> }          <span class="co">// default deny</span></span></code></pre></div>
+<p><strong>Explicación:</strong> el <strong>default-deny</strong> final
+es una buena práctica: cualquier ruta no listada queda bloqueada. Las
+reglas garantizan que un donante solo edite <strong>sus</strong>
+donaciones y <strong>solo</strong> mientras estén
+<code>Pendiente</code>. Se validan con el <strong>emulador
+local</strong> (12 casos T6).</p>
+<h3 id="defensa-en-profundidad-3-capas">9.2 Defensa en profundidad (3
+capas)</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Capa</th>
+<th>Mecanismo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cliente</strong></td>
+<td>Guards de go_router (Flutter) + validación de rol en
+<code>AppNavigation</code> (Kotlin) + drawer/menú segmentado por
+rol</td>
+</tr>
+<tr>
+<td><strong>Firestore</strong></td>
+<td>Reglas por rol (default-deny)</td>
+</tr>
+<tr>
+<td><strong>Servidor</strong></td>
+<td>Validación de privilegios en <code>PUT /api/users/:uid/rol</code>
+(403 si no es Admin)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="nota-de-seguridad-ver-hallazgos">9.3 Nota de seguridad (ver
+Hallazgos)</h3>
+<p>La API REST <strong>no</strong> verifica el ID token de Firebase; el
+cambio de rol confía en <code>solicitanteUid</code> enviado por el
+cliente. Además, CORS está abierto a cualquier origen. Estos puntos se
+detallan y priorizan en la sección 14.</p>
+<hr />
+<h2 id="estrategia-de-sincronización-y-respaldo">10. Estrategia de
+sincronización y respaldo</h2>
+<h3 id="comandos">10.1 Comandos</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Comando</th>
+<th>Dirección</th>
+<th>Cuándo</th>
+<th>Idempotente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(automático al arrancar)</td>
+<td>Firestore → MySQL</td>
+<td>Siempre</td>
+<td>✅ <code>INSERT IGNORE</code></td>
+</tr>
+<tr>
+<td><code>npm run sync:from-firebase</code></td>
+<td>Firestore → MySQL</td>
+<td>Manual / tras caída</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>npm run seed:to-firebase</code></td>
+<td>MySQL → Firestore</td>
+<td>Sembrado inicial</td>
+<td>✅ <code>set()</code> por ID</td>
+</tr>
+</tbody>
+</table>
+<h3 id="principios-del-diseño">10.2 Principios del diseño</h3>
+<ol type="1">
+<li><strong>MySQL/TiDB es la fuente primaria</strong>; Firestore es
+respaldo y puente de demo.</li>
+<li><strong>Idempotencia:</strong> reconectar/repetir no duplica
+(<code>INSERT IGNORE</code>, <code>set()</code> por ID).</li>
+<li><strong>Solo agrega, nunca sobrescribe:</strong> evita pérdida
+accidental de datos ante ediciones.</li>
+<li><strong>No bloqueante:</strong> la reconciliación corre después del
+arranque y sus errores no detienen el servidor.</li>
+<li><strong>Asegura FKs</strong> antes de insertar (crea usuario/campaña
+“placeholder” si falta) para no violar integridad referencial.</li>
+</ol>
+<hr />
+<h2 id="calidad-y-pruebas-qa">11. Calidad y pruebas (QA)</h2>
+<h3 id="pirámide-de-testing-implementada">11.1 Pirámide de testing
+implementada</h3>
+<pre><code>                    /\
+                   /  \     T4  E2E (login + flujo de donación)
+                  /____\
+                 /      \   T3  Integración (repo ↔ Node real)
+                /________\
+               /          \ T6  Seguridad (reglas Firestore)
+              /____________\
+             /              \ T1/T2 Unit + Widget (base)
+            /________________\</code></pre>
+<h3 id="resultados-del-cierre-v1.0-dev">11.2 Resultados del cierre
+<code>v1.0-dev</code></h3>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Suite</th>
+<th>Tipo</th>
+<th>Pruebas</th>
+<th>Resultado</th>
+<th>Evidencia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T1/T2/T3</td>
+<td>Unit + Widget + Integración</td>
+<td>~60</td>
+<td>✅ All tests passed</td>
+<td><code>docs/pruebas/cierre_t1_t3.log</code></td>
+</tr>
+<tr>
+<td>T4</td>
+<td>E2E (login + drawer por rol)</td>
+<td>4</td>
+<td>✅ All tests passed</td>
+<td><code>docs/pruebas/cierre_t4_e2e.log</code></td>
+</tr>
+<tr>
+<td>T6</td>
+<td>Reglas Firestore (emulador)</td>
+<td>12</td>
+<td>✅ pass 12 / fail 0</td>
+<td><code>docs/pruebas/cierre_t6_rules.log</code></td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td><strong>~76</strong></td>
+<td><strong>✅ Verde</strong></td>
+<td><code>docs/pruebas/ACTA_CIERRE_V1.0.md</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="estructura-de-pruebas-flutter">11.3 Estructura de pruebas
+(Flutter)</h3>
+<pre><code>rejuega_flutter/
+├── test/
+│   ├── unit/          # T1: date_utils, logger, models, parse_utils, report_service
+│   ├── widget/        # T2: app_drawer por rol, bar_row, kpi_card
+│   └── integration/   # T3: node_api, donation/campaign/user repo, error_handling (10 archivos)
+├── integration_test/  # T4: login_flow_test, donation_flow_test
+└── firestore-tests/   # T6: rules.test.mjs (12 casos) + emulador local</code></pre>
+<h3 id="casos-t6-validados-seguridad-por-rol">11.4 Casos T6 validados
+(seguridad por rol)</h3>
+<p>Donante lee su perfil ✅ / perfil ajeno ❌ · Admin lee cualquiera ✅
+· Donante crea campaña ❌ · Gestor/Admin crea campaña ✅ · Donante edita
+donación Pendiente ✅ pero Aprobada ❌ · Gestor cambia rol ❌ / Admin ✅
+· sin sesión ❌ · Donante marca su notificación leída ✅.</p>
+<h3 id="pendiente-roadmap-de-qa">11.5 Pendiente (roadmap de QA)</h3>
+<p>T5 (regresión en CI), T7 (rendimiento con DevTools), T8 (matriz
+multi-dispositivo) y <strong>tests del backend Node</strong>
+(jest/supertest).</p>
+<hr />
+<h2 id="despliegue-en-la-nube">12. Despliegue en la nube</h2>
+<p><strong>Estado: ✅ OPERATIVO</strong> con coste cero.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Servicio</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API Node.js</td>
+<td><strong>Render.com</strong> (plan free)</td>
+<td>HTTPS automático; cold-start 30–60 s</td>
+</tr>
+<tr>
+<td>Base de datos</td>
+<td><strong>TiDB Cloud Serverless</strong></td>
+<td>MySQL 8, SSL obligatorio, puerto 4000</td>
+</tr>
+<tr>
+<td>Monitoreo</td>
+<td><strong>UptimeRobot</strong></td>
+<td>Ping cada 5 min a <code>/api/health</code> → evita sleep</td>
+</tr>
+<tr>
+<td>Auth / Respaldo / Push</td>
+<td><strong>Firebase</strong> (<code>rejuega-a7705</code>)</td>
+<td>Auth + Firestore + FCM</td>
+</tr>
+<tr>
+<td>Imágenes</td>
+<td><strong>Cloudinary</strong></td>
+<td>CDN</td>
+</tr>
+</tbody>
+</table>
+<h3 id="variables-de-entorno-en-render">12.1 Variables de entorno en
+Render</h3>
+<p><code>DB_HOST</code>, <code>DB_PORT=4000</code>,
+<code>DB_USER</code>, <code>DB_PASSWORD</code>,
+<code>DB_NAME=rejuega_db</code>, <code>DB_SSL=true</code>,
+<code>FIREBASE_SERVICE_ACCOUNT_B64</code>,
+<code>ALLOWED_ORIGINS=*</code>.</p>
+<h3 id="compilación-del-apk-de-release">12.2 Compilación del APK de
+release</h3>
+<div class="sourceCode" id="cb32"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> rejuega_flutter</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>flutter build apk <span class="op">--</span>split-per-abi <span class="op">--</span>dart-define<span class="op">=</span>NODE_URL<span class="op">=</span>https<span class="op">://</span>rejuega<span class="op">.</span><span class="fu">onrender</span><span class="op">.</span><span class="fu">com</span><span class="op">/</span></span></code></pre></div>
+<p>Salidas: <code>app-arm64-v8a-release.apk</code>,
+<code>app-armeabi-v7a-release.apk</code>,
+<code>app-x86_64-release.apk</code> (+ checksums <code>.sha1</code>),
+almacenadas en <code>docs/despliegue/APKs/</code>.</p>
+<h3 id="verificación">12.3 Verificación</h3>
+<div class="sourceCode" id="cb33"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> https://rejuega.onrender.com/api/health</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="co"># {&quot;ok&quot;:true,&quot;db&quot;:true,&quot;uptime&quot;:120}</span></span></code></pre></div>
+<hr />
+<h2 id="métricas-globales-del-repositorio">13. Métricas globales del
+repositorio</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Archivos</th>
+<th>Líneas (aprox.)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>App Kotlin (<code>.kt</code>, main)</td>
+<td>106</td>
+<td>~11,358</td>
+</tr>
+<tr>
+<td>App Flutter (<code>.dart</code>, lib)</td>
+<td>69</td>
+<td>~8,132</td>
+</tr>
+<tr>
+<td>Tests Flutter (T1–T4)</td>
+<td>21</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Backend Node (<code>.js</code>, src)</td>
+<td>24</td>
+<td>~1,655</td>
+</tr>
+<tr>
+<td>Scripts de sync/seed</td>
+<td>3</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Reglas Firestore probadas</td>
+<td>1 suite (12 casos)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Total código de producción</strong></td>
+<td><strong>~199 archivos</strong></td>
+<td><strong>~21,000+ líneas</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ramas:</strong> <code>master/main</code>,
+<code>develop_server</code>, <code>flutter-migration</code> (tag
+<code>v1.0-dev</code>), <code>Pruebas</code>, <code>DespliegueApp</code>
+(despliegue). Uso de <strong>commits convencionales</strong>
+(<code>feat</code>, <code>fix</code>, <code>docs</code>,
+<code>test</code>, <code>chore</code>).</p>
+<hr />
+<h2 id="hallazgos-deuda-técnica-y-recomendaciones">14. Hallazgos, deuda
+técnica y recomendaciones</h2>
+<p>Estos puntos surgen de contrastar el <strong>código real vs. la
+documentación</strong>, ordenados por relevancia.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>#</th>
+<th>Hallazgo</th>
+<th>Evidencia</th>
+<th>Impacto</th>
+<th>Severidad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>H1</strong></td>
+<td><strong>CORS abierto a cualquier origen</strong> con credenciales.
+<code>ALLOWED_ORIGINS</code> está documentado pero <strong>no se
+usa</strong> en el código.</td>
+<td><code>server.js:25-30</code>; <code>ALLOWED_ORIGINS</code> solo
+existe en el README</td>
+<td>Cualquier sitio puede llamar la API con credenciales</td>
+<td>🔴 Alta</td>
+</tr>
+<tr>
+<td><strong>H2</strong></td>
+<td><strong>Sin verificación de ID token (JWT) en la API.</strong> El
+cambio de rol confía en <code>solicitanteUid</code> enviado por el
+cliente (falsificable).</td>
+<td>No hay <code>verifyIdToken</code>;
+<code>userController.js:211,225-228</code></td>
+<td>Suplantación de Gestor/Admin</td>
+<td>🔴 Alta</td>
+</tr>
+<tr>
+<td><strong>H3</strong></td>
+<td><strong>Credenciales de prueba en texto plano</strong> y visibles en
+la UI.</td>
+<td><code>LoginScreen.kt:207-208</code>; tests E2E</td>
+<td>Fuga de credenciales</td>
+<td>🟠 Media</td>
+</tr>
+<tr>
+<td><strong>H4</strong></td>
+<td><strong>Incoherencia de estados de trazabilidad</strong> entre
+README y el esquema real.</td>
+<td>README: “Recibido/Clasificado/En reparación”; SQL ENUM:
+<code>Pendiente, En Revision, Aprobado, Entregado, Rechazado</code></td>
+<td>Confusión funcional y en pruebas</td>
+<td>🟠 Media</td>
+</tr>
+<tr>
+<td><strong>H5</strong></td>
+<td><strong>Documentación vs. código:</strong> README dice “Express
+4.x”; <code>package.json</code> usa Express <code>^5.3.0</code>.</td>
+<td><code>server/package.json:20</code></td>
+<td>Inexactitud documental</td>
+<td>🟡 Baja</td>
+</tr>
+<tr>
+<td><strong>H6</strong></td>
+<td><strong><code>usesCleartextTraffic=&quot;true&quot;</code></strong> (para HTTP
+local).</td>
+<td><code>AndroidManifest.xml:24</code></td>
+<td>Si viaja a release sin revisar, permite tráfico sin cifrar</td>
+<td>🟠 Media</td>
+</tr>
+<tr>
+<td><strong>H7</strong></td>
+<td><strong><code>updateDonation</code> con firma dinámica dual</strong>
+(<code>dynamic arg1, [arg2]</code>): tipado débil.</td>
+<td><code>node_api.dart:95-103</code></td>
+<td>Mantenibilidad / errores en runtime</td>
+<td>🟡 Baja</td>
+</tr>
+<tr>
+<td><strong>H8</strong></td>
+<td><strong><code>print()</code> en producción</strong> en
+<code>node_api.dart</code> en lugar de <code>AppLogger</code>.</td>
+<td><code>node_api.dart:22-49</code></td>
+<td>Ruido en logs / rendimiento</td>
+<td>🟡 Baja</td>
+</tr>
+<tr>
+<td><strong>H9</strong></td>
+<td><strong>Dos clientes mantenidos en paralelo</strong> → lógica
+duplicada. Flutter <strong>no</strong> tiene modo offline (Room) que sí
+tiene Kotlin.</td>
+<td><code>app/data/local/</code> vs
+<code>rejuega_flutter/lib/data/local/</code></td>
+<td>Doble coste; brecha de features</td>
+<td>🟠 Media</td>
+</tr>
+<tr>
+<td><strong>H10</strong></td>
+<td><strong>Reconciliación solo inserta, no actualiza</strong>
+(documentado, pero limita consistencia).</td>
+<td><code>sync-from-firebase.js</code> (<code>INSERT IGNORE</code>)</td>
+<td>Ediciones en Firestore no se propagan</td>
+<td>🟡 Baja</td>
+</tr>
+<tr>
+<td><strong>H11</strong></td>
+<td><strong>Sin CI/CD</strong>: las pruebas se ejecutan
+manualmente.</td>
+<td>Roadmap sin implementar</td>
+<td>Regresiones no detectadas automáticamente</td>
+<td>🟠 Media</td>
+</tr>
+<tr>
+<td><strong>H12</strong></td>
+<td><strong>Archivos sensibles presentes en el working dir</strong>
+(<code>server/.env</code>, <code>firebase-service-account.json</code>).
+Verificar gitignore.</td>
+<td><code>server/.env</code>,
+<code>server/firebase-service-account.json</code></td>
+<td>Riesgo de commit accidental de secretos</td>
+<td>🟠 Media</td>
+</tr>
+</tbody>
+</table>
+<h3 id="recomendaciones-priorizadas">14.1 Recomendaciones
+priorizadas</h3>
+<p><strong>Prioridad ALTA (seguridad / correctitud)</strong> 1.
+<strong>Middleware de autenticación</strong> en Express: validar
+<code>Authorization: Bearer &lt;idToken&gt;</code> con
+<code>firebase-admin</code> (<code>verifyIdToken</code>) y
+<strong>derivar el rol en el servidor</strong> (resuelve H1/H2). 2.
+<strong>Whitelist de CORS</strong> usando realmente
+<code>ALLOWED_ORIGINS</code> (H1). 3. <strong>Externalizar credenciales
+de prueba</strong> a <code>--dart-define</code>/variables de entorno y
+<strong>rotarlas</strong> (H3). 4. <strong>Unificar el vocabulario de
+estados</strong> entre README, ENUM SQL, reglas y modelos (H4).</p>
+<p><strong>Prioridad MEDIA</strong> 5. <strong>CI/CD con GitHub
+Actions</strong>: <code>flutter test</code>,
+<code>flutter analyze</code> y <code>node --test</code> en cada push
+(H11). 6. <strong>Tests del backend Node</strong> (jest/supertest) y
+<strong>T5</strong> formalizado (script <code>regresion.ps1</code>). 7.
+Revisar <code>cleartextTraffic</code> solo para debug; forzar HTTPS en
+release (H6). 8. Evaluar <strong>consolidar en una sola app
+cliente</strong> (Flutter) o cerrar la paridad de features (H9).</p>
+<p><strong>Prioridad BAJA (calidad de código / producto)</strong> 9.
+Reemplazar <code>print()</code> por <code>AppLogger</code> y tipar bien
+<code>updateDonation</code> (H7/H8). 10. Dividir el README (56 KB) en
+<code>docs/</code> por tema (mantenibilidad). 11. Publicar en Play Store
+(AAB firmado); ícono definitivo; notificaciones programadas;
+gamificación.</p>
+<hr />
+<h2 id="conclusiones">15. Conclusiones</h2>
+<p><strong>ReJuega</strong> es un proyecto <strong>maduro y bien
+arquitecturado</strong> para su contexto académico:</p>
+<ul>
+<li>Backend REST coherente, esquema relacional sólido y <strong>patrón
+de resiliencia</strong> (Node-first + Firestore + reconciliación
+idempotente).</li>
+<li><strong>Pirámide de pruebas real (~76 en verde)</strong> que incluye
+validación de seguridad por rol con emulador.</li>
+<li><strong>App Flutter</strong> (versión de despliegue, congelada en
+<code>v1.0-dev</code>) que sustituye funcionalmente a la app Kotlin
+original, aunque esta última aporta <strong>modo offline (Room)</strong>
+que Flutter aún no replica.</li>
+<li><strong>Despliegue operativo con coste cero</strong> (Render + TiDB
+Serverless + OpenStreetMap/Nominatim) y monitoreo keep-awake.</li>
+</ul>
+<p>Desde la óptica de un <strong>ingeniero de software senior en
+móviles</strong>, los focos de mejora no son funcionales sino de
+<strong>robustez de seguridad</strong> (CORS abierto y ausencia de
+verificación de tokens) y de <strong>consistencia</strong> entre los dos
+clientes. Abordando los puntos <strong>H1–H4</strong>, el sistema
+pasaría de “proyecto académico funcional” a <strong>producto con postura
+de seguridad de nivel producción</strong>.</p>
+<p><strong>Muy destacable:</strong> la combinación
+<code>--dart-define</code> para configuración, la separación DTO ↔︎
+dominio con capa anticorrupción, y el helper genérico
+<code>nodeFirst</code> son patrones que se ven en equipos profesionales
+y no siempre en proyectos estudiantiles.</p>
+<hr />
+<h2 id="glosario">16. Glosario</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Término</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>MVVM</strong></td>
+<td>Model-View-ViewModel: patrón de arquitectura de UI (usado en la app
+Kotlin).</td>
+</tr>
+<tr>
+<td><strong>Riverpod</strong></td>
+<td>Librería de gestión de estado reactiva para Flutter.</td>
+</tr>
+<tr>
+<td><strong>go_router</strong></td>
+<td>Sistema de navegación declarativa para Flutter (URLs + guards).</td>
+</tr>
+<tr>
+<td><strong>Room</strong></td>
+<td>Librería de persistencia SQLite sobre Android (offline-first).</td>
+</tr>
+<tr>
+<td><strong>Retrofit / Dio</strong></td>
+<td>Clientes HTTP (Kotlin / Flutter respectivamente).</td>
+</tr>
+<tr>
+<td><strong>nodeFirst</strong></td>
+<td>Helper que lee del backend Node y cae a Firestore si falla.</td>
+</tr>
+<tr>
+<td><strong>Auto-reconciliación</strong></td>
+<td>Job idempotente que integra Firestore → MySQL al arrancar el
+servidor.</td>
+</tr>
+<tr>
+<td><strong>Idempotente</strong></td>
+<td>Operación que puede ejecutarse varias veces sin duplicar
+efectos.</td>
+</tr>
+<tr>
+<td><strong>Cold-start</strong></td>
+<td>Retardo del primer request tras dormir un servicio free
+(Render).</td>
+</tr>
+<tr>
+<td><strong>DTO</strong></td>
+<td>Data Transfer Object: estructura que representa la data en
+tránsito.</td>
+</tr>
+<tr>
+<td><strong>Capa anticorrupción</strong></td>
+<td>Aislar el modelo de dominio de los formatos de las fuentes
+externas.</td>
+</tr>
+<tr>
+<td><strong>Default-deny</strong></td>
+<td>Política de seguridad que bloquea todo lo no permitido
+explícitamente.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="anexos-fuentes-consultadas">Anexos — Fuentes consultadas</h3>
+<ul>
+<li><code>README.md</code> ·
+<code>docs/despliegue/resumen_despliegue.md</code> ·
+<code>docs/pruebas/ACTA_CIERRE_V1.0.md</code> y logs T1–T6.</li>
+<li>Servidor: <code>server/server.js</code>, <code>db.js</code>,
+<code>src/{routes,controllers,models}</code>, <code>scripts/</code>,
+<code>database/rejuega_schema.sql</code>.</li>
+<li>Flutter: <code>pubspec.yaml</code>, <code>lib/**</code>,
+<code>test/**</code>, <code>integration_test/**</code>,
+<code>firestore-tests/**</code>.</li>
+<li>Kotlin: <code>app/build.gradle.kts</code>,
+<code>AndroidManifest.xml</code>,
+<code>app/src/main/java/pe/rejuega/app/**</code>.</li>
+</ul>
+<hr />
+<p><em>Informe generado como análisis estático del repositorio. Todas
+las métricas y fragmentos provienen del código en la rama
+<code>DespliegueApp</code> (commit <code>4aa21ea</code>).</em></p>
+</body>
+</html>
