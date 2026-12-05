@@ -6,16 +6,16 @@ import 'package:flutter/foundation.dart';
 class ApiConfig {
   ApiConfig._();
 
-  // (nuevo) Lee NODE_URL del entorno de build; si no se pasa, usa el default local.
+  // (modificado) Lee NODE_URL del entorno de build; si no se pasa, usa el default local.
   static const String _urlDefinida = String.fromEnvironment(
     'NODE_URL',
     defaultValue: 'http://192.168.100.106:3000/', // ← tu IP local de siempre
   );
 
-  static String get nodeBaseUrl => kIsWeb ? 'http://localhost:3000/' : _urlDefinida;
+  // (modificado) Web y móvil usan la misma URL (inyectada o default)
+  static String get nodeBaseUrl => _urlDefinida;
 
-  // (modificado) Timeouts ampliados: el plan free de Render puede tardar
-  // 30–60 s en despertar del reposo (cold start) en la primera petición.
+  // Timeouts holgados para redes Wi-Fi lentas y cold-start de Render
   static const int connectTimeoutSeconds = 30;
   static const int receiveTimeoutSeconds = 45;
   static const int sendTimeoutSeconds = 30;
