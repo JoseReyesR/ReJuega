@@ -11,6 +11,12 @@ class NodeApi {
     return ApiListResponse.fromJson(Map<String, dynamic>.from(r.data), MaterialNodeDto.fromJson).data;
   }
 
+  Future<MaterialNodeDto> getMaterial(String id) async {
+    final r = await HttpClient.instance.get('/api/materiales/$id');
+    _check(r.statusCode);
+    return MaterialNodeDto.fromJson(Map<String, dynamic>.from(r.data['data']));
+  }
+
   // ---------- CAMPAÑAS ----------
   Future<List<CampaignNodeDto>> getCampaigns({String? estado}) async {
     print('>>> API: GET /api/campaigns ${estado != null ? "?estado=$estado" : ""}');
@@ -86,9 +92,14 @@ class NodeApi {
     _check(r.statusCode);
   }
 
-  Future<void> updateDonation(String id, DonationNodeDto dto) async {
-    final r = await HttpClient.instance.put('/api/donations/$id', data: dto.toJson());
-    _check(r.statusCode);
+  Future<void> updateDonation(dynamic arg1, [DonationNodeDto? arg2]) async {
+    if (arg1 is DonationNodeDto) {
+      final r = await HttpClient.instance.put('/api/donations/${arg1.id}', data: arg1.toJson());
+      _check(r.statusCode);
+    } else if (arg1 is String && arg2 != null) {
+      final r = await HttpClient.instance.put('/api/donations/$arg1', data: arg2.toJson());
+      _check(r.statusCode);
+    }
   }
 
   Future<void> updateDonationEstado(String id, String estado, String cambiadoPor, {String? motivo}) async {
@@ -99,6 +110,9 @@ class NodeApi {
     });
     _check(r.statusCode);
   }
+
+  Future<void> updateDonationStatus(String id, String estado, String cambiadoPor, {String? motivo}) =>
+      updateDonationEstado(id, estado, cambiadoPor, motivo: motivo);
 
   Future<void> deleteDonation(String id) async {
     final r = await HttpClient.instance.delete('/api/donations/$id');
@@ -112,6 +126,21 @@ class NodeApi {
     return ApiListResponse.fromJson(Map<String, dynamic>.from(r.data), DeliveryPointNodeDto.fromJson).data;
   }
 
+  Future<void> createDeliveryPoint(DeliveryPointNodeDto dto) async {
+    final r = await HttpClient.instance.post('/api/delivery-points', data: dto.toJson());
+    _check(r.statusCode);
+  }
+
+  Future<void> updateDeliveryPoint(DeliveryPointNodeDto dto) async {
+    final r = await HttpClient.instance.put('/api/delivery-points/${dto.id}', data: dto.toJson());
+    _check(r.statusCode);
+  }
+
+  Future<void> deleteDeliveryPoint(String id) async {
+    final r = await HttpClient.instance.delete('/api/delivery-points/$id');
+    _check(r.statusCode);
+  }
+
   Future<List<PickupEventNodeDto>> getPickupEvents({String? campaignId}) async {
     final r = await HttpClient.instance.get(
       '/api/pickup-events',
@@ -121,11 +150,54 @@ class NodeApi {
     return ApiListResponse.fromJson(Map<String, dynamic>.from(r.data), PickupEventNodeDto.fromJson).data;
   }
 
+  Future<void> createPickupEvent(PickupEventNodeDto dto) async {
+    final r = await HttpClient.instance.post('/api/pickup-events', data: dto.toJson());
+    _check(r.statusCode);
+  }
+
+  Future<void> updatePickupEvent(PickupEventNodeDto dto) async {
+    final r = await HttpClient.instance.put('/api/pickup-events/${dto.id}', data: dto.toJson());
+    _check(r.statusCode);
+  }
+
+  Future<void> deletePickupEvent(String id) async {
+    final r = await HttpClient.instance.delete('/api/pickup-events/$id');
+    _check(r.statusCode);
+  }
+
   // ---------- GALERÍA ----------
   Future<List<GalleryNodeDto>> getGallery(String campaignId) async {
     final r = await HttpClient.instance.get('/api/campaign-gallery/campaign/$campaignId');
     _check(r.statusCode);
     return ApiListResponse.fromJson(Map<String, dynamic>.from(r.data), GalleryNodeDto.fromJson).data;
+  }
+
+  Future<List<GalleryNodeDto>> getCampaignGallery(String campaignId) => getGallery(campaignId);
+
+  Future<void> createCampaignGallery(GalleryNodeDto dto) async {
+    final r = await HttpClient.instance.post('/api/campaign-gallery', data: dto.toJson());
+    _check(r.statusCode);
+  }
+
+  Future<void> deleteCampaignGallery(String id) async {
+    final r = await HttpClient.instance.delete('/api/campaign-gallery/$id');
+    _check(r.statusCode);
+  }
+
+  // ---------- USUARIOS ----------
+  Future<List<UserNodeDto>> getUsers({String? rol}) async {
+    final r = await HttpClient.instance.get(
+      '/api/users',
+      queryParameters: rol == null ? null : {'rol': rol},
+    );
+    _check(r.statusCode);
+    return ApiListResponse.fromJson(Map<String, dynamic>.from(r.data), UserNodeDto.fromJson).data;
+  }
+
+  Future<UserNodeDto> getUser(String uid) async {
+    final r = await HttpClient.instance.get('/api/users/$uid');
+    _check(r.statusCode);
+    return UserNodeDto.fromJson(Map<String, dynamic>.from(r.data['data']));
   }
 
   // ---------- NOTIFICACIONES ----------
@@ -143,21 +215,29 @@ class NodeApi {
     return 0;
   }
 
+  Future<int> getUnreadNotificationCount(String uid) => getUnreadCount(uid);
+
   Future<void> markRead(String id) async {
     final r = await HttpClient.instance.put('/api/notifications/$id/read');
     _check(r.statusCode);
   }
+
+  Future<void> markNotificationAsRead(String id) => markRead(id);
 
   Future<void> markAllRead(String uid) async {
     final r = await HttpClient.instance.put('/api/notifications/user/$uid/read-all');
     _check(r.statusCode);
   }
 
+  Future<void> markAllNotificationsAsRead(String uid) => markAllRead(uid);
+
   Future<void> createNotification(NotificationNodeDto dto) async {
-    final r = await HttpClient.instance.post('/api/notifications', data: {
-      'id': dto.id, 'user_id': dto.userId, 'titulo': dto.titulo,
-      'mensaje': dto.mensaje, 'donation_id': dto.donationId, 'tipo': dto.tipo,
-    });
+    final r = await HttpClient.instance.post('/api/notifications', data: dto.toJson());
+    _check(r.statusCode);
+  }
+
+  Future<void> deleteNotification(String id) async {
+    final r = await HttpClient.instance.delete('/api/notifications/$id');
     _check(r.statusCode);
   }
 

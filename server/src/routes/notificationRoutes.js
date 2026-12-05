@@ -8,5 +8,6 @@ router.post('/', NotificationController.create);
 router.put('/:id/read', NotificationController.markAsRead);
 router.put('/user/:user_id/read-all', NotificationController.markAllAsRead);
 router.get('/user/:user_id/unread-count', NotificationController.countUnread);
+router.delete('/:id', NotificationController.delete);
 
 module.exports = router;

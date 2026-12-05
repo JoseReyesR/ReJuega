@@ -130,6 +130,31 @@ const PickupEventController = {
                 details: error.message
             });
         }
+    },
+
+    delete: async (req, res) => {
+        try {
+            const { id } = req.params;
+            const affected = await PickupEventModel.delete(id);
+
+            if (affected === 0) {
+                return res.status(404).json({
+                    success: false,
+                    error: 'Evento de recojo no encontrado'
+                });
+            }
+
+            res.status(200).json({
+                success: true,
+                message: 'Evento de recojo eliminado exitosamente'
+            });
+        } catch (error) {
+            res.status(500).json({
+                success: false,
+                error: 'Error al eliminar evento de recojo',
+                details: error.message
+            });
+        }
     }
 };
 
